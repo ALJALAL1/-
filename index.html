@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102c26"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عمدة الأحكام">
+<link rel="manifest" href="manifest.webmanifest">
+<title>مرافق عمدة الأحكام</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231f;--muted:#718078;--green:#176b50;--pale:#e5f1eb;--line:#e5eae6;--gold:#a47725;--red:#b64d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#102c26,#1c5945);color:white;padding:calc(22px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}.tag{font-size:12px;background:#ffffff20;padding:7px 10px;border-radius:20px}
+h1{font-size:25px;margin:20px 0 5px}header p{margin:0;color:#d5e7de;font-size:13px}
+main{padding:16px 15px 100px;max-width:680px;margin:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 3px 12px #15271c08}
+.kicker{font-size:12px;color:var(--muted)}.big{font-size:27px;font-weight:800;margin-top:5px}.green{color:var(--green)}
+section{margin-top:17px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font-size:16px;font-weight:800}
+.phase{margin-bottom:10px}.phase-head,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.phase-head{font-size:13px;margin-bottom:8px}
+.track{height:8px;border-radius:20px;background:#e9eeea;overflow:hidden}.fill{height:100%;background:var(--green);border-radius:20px;width:0}
+.sub{font-size:12px;color:var(--muted)}.assistant{background:#eaf3ee;border:1px solid #d7e8dd;border-radius:17px;padding:14px;line-height:1.7;font-size:14px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+button{border:0;border-radius:13px;padding:13px 12px;font:inherit;font-weight:700;background:var(--green);color:white;cursor:pointer}
+button.secondary{background:#edf2ee;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:#fff0ef;color:var(--red)}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;font:inherit;color:var(--ink);margin-top:6px}
+label{font-size:13px;font-weight:700;display:block;margin-top:12px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:4}
+.tabs button{background:transparent;color:var(--muted);padding:8px;font-size:12px}.tabs button.active{color:var(--green);background:var(--pale)}
+.page{display:none}.page.active{display:block}
+.list{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+.hnum{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 2px;text-align:center;font-size:13px}
+.hnum.done{background:#e5f1eb;border-color:#b8d7c6;color:#145d43;font-weight:800}
+.hnum.weak{background:#fff3df;border-color:#ecd4a8;color:#8a5a0b}
+.note{font-size:12px;color:var(--muted);line-height:1.7}.pill{font-size:11px;border-radius:20px;padding:5px 8px;background:#edf2ee;color:var(--muted)}
+@media(min-width:560px){.list{grid-template-columns:repeat(8,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><strong>📚 مرافق عمدة الأحكام</strong><span class="tag">خطة الإتقان</span></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
+<main>
+<div id="home" class="page active">
+ <div class="grid">
+  <div class="card"><div class="kicker">الأحاديث المتقنة في الدورة الحالية</div><div class="big green" id="doneCount">0 / 414</div></div>
+  <div class="card"><div class="kicker">المتبقي</div><div class="big" id="remainCount">414</div></div>
+ </div>
+ <section class="card">
+  <div class="section-title">تقدم الدورات <span class="pill" id="overall">0%</span></div>
+  <div class="phase"><div class="phase-head"><b>الدورة الأولى · الحفظ من الصفر</b><span id="p1txt">0/414</span></div><div class="track"><div class="fill" id="p1"></div></div></div>
+  <div class="phase"><div class="phase-head"><b>الدورة الثانية · إعادة الحفظ</b><span id="p2txt">0/414</span></div><div class="track"><div class="fill" id="p2"></div></div></div>
+  <div class="phase"><div class="phase-head"><b>الدورة الثالثة · مراجعة الرسوخ</b><span id="p3txt">0/414</span></div><div class="track"><div class="fill" id="p3"></div></div></div>
+ </section>
+ <section><div class="section-title">مساعدك الذكي <span class="pill">متابعة تلقائية</span></div><div class="assistant" id="coach">ابدأ بتسجيل إنجازك اليوم. سأحسب لك المتبقي وأعرض ما يحتاج إلى مراجعة.</div></section>
+ <section class="card"><div class="section-title">إنجاز اليوم</div>
+  <label>الدورة</label><select id="cycle"><option value="1">الأولى · الحفظ من الصفر</option><option value="2">الثانية · إعادة الحفظ</option><option value="3">الثالثة · مراجعة الرسوخ</option></select>
+  <label>أرقام الأحاديث التي أتقنتها اليوم (مثال: 1-8 أو 1,2,3)</label><input id="nums" placeholder="اكتب أرقام الأحاديث">
+  <label>أحاديث تحتاج إلى مراجعة</label><input id="weak" placeholder="مثال: 4, 7, 12">
+  <label>ملاحظات التسميع</label><textarea id="memo" rows="2" placeholder="مواضع الخطأ أو توجيه الشيخ..."></textarea>
+  <div class="actions"><button onclick="saveDay()">حفظ الإنجاز</button><button class="secondary" onclick="clearForm()">مسح الحقول</button></div>
+ </section>
+ <section class="card"><div class="section-title">ملخص اليوم</div><div class="sub" id="todaySummary">لم تسجل إنجازًا بعد.</div></section>
+</div>
+<div id="hadiths" class="page">
+ <section class="card"><div class="section-title">متابعة الأحاديث</div><p class="note">اختر الدورة، ثم اضغط على رقم الحديث لتغيير حالته: غير محفوظ ← متقن ← يحتاج مراجعة. هذه اللوحة لتسجيل التقدم وليست متن الأحاديث.</p>
+ <label>الدورة</label><select id="browseCycle" onchange="renderHadiths()"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="3">الدورة الثالثة</option></select>
+ <div class="row" style="margin-top:12px"><span class="pill">أخضر: متقن</span><span class="pill">ذهبي: يحتاج مراجعة</span><span class="pill">أبيض: لم ينجز</span></div>
+ <div class="list" id="hadithList"></div></section>
+</div>
+<div id="history" class="page">
+ <section class="card"><div class="section-title">سجل الإنجاز</div><div id="historyList" class="note">لا توجد سجلات بعد.</div></section>
+ <section class="card"><div class="section-title">إعدادات الخطة</div>
+ <label>موعد الهدف</label><input id="deadline" type="text" value="5 شوال" />
+ <label>الهدف اليومي التقريبي</label><input id="target" type="number" min="1" max="50" value="11"/>
+ <p class="note">يُحفظ تقدمك على هذا الجهاز فقط. لا تحذف بيانات المتصفح إذا أردت الاحتفاظ بسجلك.</p>
+ <div class="actions"><button class="secondary" onclick="exportData()">تصدير نسخة احتياطية</button><button class="danger" onclick="resetData()">مسح كل البيانات</button></div>
+ <input type="file" id="importFile" accept="application/json" onchange="importData(event)"/>
+ </section>
+</div>
+</main>
+<nav class="tabs"><button class="active" onclick="showPage('home',this)">⌂ الرئيسية</button><button onclick="showPage('hadiths',this)">☷ الأحاديث</button><button onclick="showPage('history',this)">◷ السجل والإعدادات</button></nav>
+<script>
+const KEY='umdat_hifz_v1';let data=JSON.parse(localStorage.getItem(KEY)||'{"states":[{}, {}, {}],"logs":[],"deadline":"5 شوال","target":11}');
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(id==='hadiths')renderHadiths();if(id==='history')renderHistory()}
+function counts(c){let s=data.states[c-1],done=0,weak=0;for(let i=1;i<=414;i++){if(s[i]==='done')done++;if(s[i]==='weak')weak++}return {done,weak,remain:414-done}}
+function render(){let c=Number(document.getElementById('cycle')?.value||1),x=counts(c);document.getElementById('doneCount').textContent=x.done+' / 414';document.getElementById('remainCount').textContent=x.remain;
+let total=0;for(let i=1;i<=3;i++){let n=counts(i).done;document.getElementById('p'+i).style.width=(n/414*100)+'%';document.getElementById('p'+i+'txt').textContent=n+'/414';total+=n}document.getElementById('overall').textContent=Math.round(total/1242*100)+'%';
+let weakTotal=data.states.reduce((a,s)=>a+Object.values(s).filter(v=>v==='weak').length,0);
+document.getElementById('coach').textContent=x.done===0?'ابدأ اليوم بحفظ أول مجموعة. بعد تسجيل الأحاديث المتقنة سأحسب لك ما تبقى.':`أحسنت، أتقنت ${x.done} حديثًا في هذه الدورة، والمتبقي ${x.remain}. لديك ${x.weak} حديثًا معلّمًا للمراجعة. إجمالي الأحاديث التي تحتاج مراجعة في الدورات الثلاث: ${weakTotal}.`;
+document.getElementById('todaySummary').textContent=data.logs.length?data.logs[data.logs.length-1].summary:'لم تسجل إنجازًا بعد.'}
+function parseNums(str){let out=[];str.split(/[,،\s]+/).filter(Boolean).forEach(t=>{if(t.includes('-')){let [a,b]=t.split('-').map(Number);if(a>0&&b>=a&&b<=414)for(let i=a;i<=b;i++)out.push(i)}else{let n=Number(t);if(n>=1&&n<=414&&Number.isInteger(n))out.push(n)}});return [...new Set(out)]}
+function saveDay(){let c=Number(document.getElementById('cycle').value),nums=parseNums(document.getElementById('nums').value),weak=parseNums(document.getElementById('weak').value);if(!nums.length&&!weak.length){alert('أدخل أرقام الأحاديث أولًا.');return}nums.forEach(n=>data.states[c-1][n]='done');weak.forEach(n=>data.states[c-1][n]='weak');let memo=document.getElementById('memo').value;let summary=`الدورة ${c}: تم تسجيل ${nums.length} حديثًا، و${weak.length} حديثًا للمراجعة. ${memo}`;data.logs.push({date:new Date().toLocaleDateString('ar-SA'),summary,cycle:c,nums,weak});persist();clearForm();alert('تم حفظ إنجازك على هذا الجهاز.')}
+function clearForm(){['nums','weak','memo'].forEach(id=>document.getElementById(id).value='')}
+function renderHadiths(){let c=Number(document.getElementById('browseCycle').value),s=data.states[c-1],el=document.getElementById('hadithList');el.innerHTML='';for(let i=1;i<=414;i++){let b=document.createElement('button');b.className='hnum '+(s[i]==='done'?'done':s[i]==='weak'?'weak':'');b.textContent=i;b.title='اضغط لتغيير الحالة';b.onclick=()=>{let v=s[i];s[i]=v==='done'?'weak':v==='weak'?undefined:'done';persist();renderHadiths()};el.appendChild(b)}}
+function renderHistory(){document.getElementById('deadline').value=data.deadline;document.getElementById('target').value=data.target;let el=document.getElementById('historyList');el.innerHTML=data.logs.length?'': 'لا توجد سجلات بعد.';[...data.logs].reverse().forEach(l=>{let d=document.createElement('div');d.style.padding='10px 0';d.style.borderBottom='1px solid #e5eae6';d.textContent=l.date+' · '+l.summary;el.appendChild(d)})}
+document.getElementById('deadline').addEventListener('change',e=>{data.deadline=e.target.value;persist()});document.getElementById('target').addEventListener('change',e=>{data.target=Number(e.target.value)||11;persist()});
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='umdat-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);persist();alert('تم استيراد النسخة الاحتياطية')}catch{alert('الملف غير صالح')}};r.readAsText(f)}
+function resetData(){if(confirm('هل أنت متأكد من مسح جميع بيانات الحفظ؟')){data={states:[{},{},{}],logs:[],deadline:'5 شوال',target:11};persist();renderHistory()}}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();
+</script></body></html>
