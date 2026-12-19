@@ -72,9 +72,13 @@ label{font-size:13px;font-weight:700;display:block;margin-top:12px}
  <section class="card"><div class="section-title">إعدادات الخطة</div>
  <label>موعد الهدف</label><input id="deadline" type="text" value="5 شوال" />
  <label>الهدف اليومي التقريبي</label><input id="target" type="number" min="1" max="50" value="11"/>
- <p class="note">يُحفظ تقدمك على هذا الجهاز فقط. لا تحذف بيانات المتصفح إذا أردت الاحتفاظ بسجلك.</p>
- <div class="actions"><button class="secondary" onclick="exportData()">تصدير نسخة احتياطية</button><button class="danger" onclick="resetData()">مسح كل البيانات</button></div>
- <input type="file" id="importFile" accept="application/json" onchange="importData(event)"/>
+ <p class="note">يُحفظ تقدمك على هذا الجهاز فقط. نزّل نسخة احتياطية بين فترة وأخرى واحتفظ بها في ملفاتك، حتى تستعيد سجلك لو مسحت بيانات المتصفح أو غيّرت جوالك.</p>
+ <div class="actions"><button class="secondary" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('importFile').click()">استعادة نسخة احتياطية</button></div>
+ <input type="file" id="importFile" accept="application/json,.json" onchange="importData(event)" style="display:none"/>
+ <label>تنبيهات الحفظ</label>
+ <p class="note" id="notifStatus">فعّل التنبيهات ليصلك تذكير كل ساعتين أن تسجّل ما حفظته، ما دام الموقع مفتوحاً أو مضافاً إلى الشاشة الرئيسية.</p>
+ <div class="actions"><button class="secondary" id="notifBtn" onclick="toggleNotifications()">تفعيل تنبيه كل ساعتين</button><button class="secondary" onclick="sendReminder(true)">تجربة تنبيه الآن</button></div>
+ <div class="actions"><button class="danger" onclick="resetData()">مسح كل البيانات</button></div>
  </section>
 </div>
 </main>
@@ -95,8 +99,15 @@ function clearForm(){['nums','weak','memo'].forEach(id=>document.getElementById(
 function renderHadiths(){let c=Number(document.getElementById('browseCycle').value),s=data.states[c-1],el=document.getElementById('hadithList');el.innerHTML='';for(let i=1;i<=414;i++){let b=document.createElement('button');b.className='hnum '+(s[i]==='done'?'done':s[i]==='weak'?'weak':'');b.textContent=i;b.title='اضغط لتغيير الحالة';b.onclick=()=>{let v=s[i];s[i]=v==='done'?'weak':v==='weak'?undefined:'done';persist();renderHadiths()};el.appendChild(b)}}
 function renderHistory(){document.getElementById('deadline').value=data.deadline;document.getElementById('target').value=data.target;let el=document.getElementById('historyList');el.innerHTML=data.logs.length?'': 'لا توجد سجلات بعد.';[...data.logs].reverse().forEach(l=>{let d=document.createElement('div');d.style.padding='10px 0';d.style.borderBottom='1px solid #e5eae6';d.textContent=l.date+' · '+l.summary;el.appendChild(d)})}
 document.getElementById('deadline').addEventListener('change',e=>{data.deadline=e.target.value;persist()});document.getElementById('target').addEventListener('change',e=>{data.target=Number(e.target.value)||11;persist()});
-function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='umdat-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);persist();alert('تم استيراد النسخة الاحتياطية')}catch{alert('الملف غير صالح')}};r.readAsText(f)}
+function exportData(){let stamp=new Date().toISOString().slice(0,10),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='umdat-backup-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);alert('تم تنزيل النسخة الاحتياطية. احتفظ بالملف في مكان آمن.')}
+function importData(e){let f=e.target.files[0];e.target.value='';if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.states)||d.states.length!==3||!Array.isArray(d.logs))throw 0;if(!confirm('استعادة النسخة ستحل محل تقدمك الحالي على هذا الجهاز. هل أنت متأكد؟'))return;data={states:d.states,logs:d.logs,deadline:d.deadline||'5 شوال',target:Number(d.target)||11};persist();renderHistory();alert('تمت استعادة النسخة الاحتياطية بنجاح.')}catch{alert('الملف غير صالح، اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.')}};r.readAsText(f)}
 function resetData(){if(confirm('هل أنت متأكد من مسح جميع بيانات الحفظ؟')){data={states:[{},{},{}],logs:[],deadline:'5 شوال',target:11};persist();renderHistory()}}
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();
+const NOTIF_KEY='umdat_notif_v1';let notifTimer=null;
+function notifState(){try{return JSON.parse(localStorage.getItem(NOTIF_KEY)||'{"enabled":false,"last":0}')}catch{return{enabled:false,last:0}}}
+function saveNotif(st){localStorage.setItem(NOTIF_KEY,JSON.stringify(st));updateNotifUI()}
+function updateNotifUI(){let st=notifState(),btn=document.getElementById('notifBtn'),txt=document.getElementById('notifStatus');if(!btn)return;btn.textContent=st.enabled?'إيقاف التنبيهات':'تفعيل تنبيه كل ساعتين';txt.textContent=st.enabled?'التنبيهات مفعّلة: سيصلك تذكير كل ساعتين أن تسجّل ما حفظته، ما دام الموقع مفتوحاً أو مضافاً إلى الشاشة الرئيسية ومسموحاً له بالإشعارات.':'فعّل التنبيهات ليصلك تذكير كل ساعتين أن تسجّل ما حفظته، ما دام الموقع مفتوحاً أو مضافاً إلى الشاشة الرئيسية.'}
+async function toggleNotifications(){let st=notifState();if(st.enabled){st.enabled=false;saveNotif(st);clearTimeout(notifTimer);return}if(!('Notification'in window)){alert('متصفحك لا يدعم الإشعارات. أضف الموقع إلى الشاشة الرئيسية ثم جرّب مرة أخرى.');return}let perm=await Notification.requestPermission();if(perm!=='granted'){alert('لم يتم منح إذن الإشعارات. فعّله من إعدادات المتصفح أو الجوال ثم جرّب مرة أخرى.');return}st.enabled=true;st.last=Date.now();saveNotif(st);scheduleReminder();alert('تم تفعيل التنبيهات، سيصلك أول تذكير بعد ساعتين.')}
+function scheduleReminder(){clearTimeout(notifTimer);let st=notifState();if(!st.enabled)return;let wait=Math.max(0,(st.last+2*60*60*1000)-Date.now());notifTimer=setTimeout(()=>sendReminder(false),wait)}
+async function sendReminder(test){if(!('Notification'in window)||Notification.permission!=='granted'){if(test)alert('فعّل التنبيهات أولاً واسمح بالإشعارات.');return}let c=Number(document.getElementById('cycle')?.value||1),x=counts(c),body='سجّل ما حفظته اليوم من عمدة الأحكام. أنجزت '+x.done+' من 414 حديثاً في الدورة '+c+'، والمتبقي '+x.remain+'.';let opts={body,icon:'./manifest.webmanifest',tag:'umdat-reminder',renotify:true};try{let reg=await navigator.serviceWorker.ready;await reg.showNotification('مرافق عمدة الأحكام',opts)}catch{new Notification('مرافق عمدة الأحكام',opts)}if(!test){let st=notifState();st.last=Date.now();saveNotif(st);scheduleReminder()}}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();updateNotifUI();scheduleReminder();
 </script></body></html>
