@@ -103,6 +103,21 @@
   }
   function setStatus(msg) { var s = el('ts-status'); if (s) s.textContent = msg || ''; }
 
+  /* صندوق نص التسميع: يظهر فيه كلام الميكروفون، وهو قابل للتعديل يدويًا
+     (حذف كلمة أو إضافة كلمة) قبل إعادة التصحيح والتسجيل. */
+  function setTranscript(text) {
+    var tr = el('ts-transcript');
+    if (tr) tr.value = text || '';
+  }
+  function getTranscript() {
+    var tr = el('ts-transcript');
+    return tr ? tr.value : '';
+  }
+  function setTranscriptEditable(editable) {
+    var tr = el('ts-transcript');
+    if (tr) tr.readOnly = !editable;
+  }
+
   /* تحميل الأحاديث عند أول فتح لقسم التسميع فقط */
   function ensureLoaded() {
     if (hadiths || loading) return;
@@ -158,8 +173,9 @@
     if (matn) { matn.textContent = current.text; matn.classList.remove('ts-blur'); }
     var toggle = el('ts-toggle');
     if (toggle) toggle.textContent = '🙈 إخفاء المتن للتسميع غيبًا';
-    var tr = el('ts-transcript'); if (tr) tr.textContent = '';
-    var typed = el('ts-typed'); if (typed) typed.value = '';
+    setTranscript('');
+    setTranscriptEditable(true);
+    setStatus('');
     var result = el('ts-result'); if (result) result.style.display = 'none';
     var hint = el('ts-hint'); if (hint) hint.textContent = '';
     var confirm = el('ts-confirm'); if (confirm) confirm.textContent = '';
@@ -172,10 +188,10 @@
   function correct(spokenText) {
     if (!current) return;
     if (!tokenize(spokenText).length) {
-      setStatus('لم يصلني تسميع بعد. سمّع بالميكروفون أو اكتب ما حفظته ثم اضغط «صحّح».');
+      setStatus('لم يصلني تسميع بعد. سمّع بالميكروفون أو اكتب ما حفظته في صندوق النص ثم اضغط «صحّح النص».');
       return;
     }
-    setStatus('');
+    setStatus('تقدر تعدّل نص تسميعك في الصندوق أعلاه: احذف كلمة أو أضف كلمة، ثم اضغط «صحّح النص» وسجّل النتيجة.');
     var r = score(current.text, spokenText);
     hintIndex = r.firstMiss >= 0 ? r.firstMiss : tokenize(current.text).length;
     var html = r.ops.map(function (op) {
@@ -227,7 +243,7 @@
     if (!SR) {
       btn.disabled = true;
       btn.textContent = '🎙 الميكروفون غير مدعوم في هذا المتصفح';
-      setStatus('متصفحك لا يدعم التعرّف على الصوت. جرّب كروم، أو اكتب تسميعك في الحقل بالأسفل واضغط «صحّح».');
+      setStatus('متصفحك لا يدعم التعرّف على الصوت. جرّب كروم، أو اكتب تسميعك في صندوق النص واضغط «صحّح النص».');
       return;
     }
     recognition = new SR();
@@ -260,12 +276,12 @@
           if (t.trim().length > sessionFinal.trim().length) sessionFinal = t;
         } else interim = t;
       }
-      var tr = el('ts-transcript');
-      if (tr) tr.textContent = mergeChunk(finalText, sessionFinal || interim);
+      setTranscript(mergeChunk(finalText, sessionFinal || interim));
     };
     recognition.onerror = function (e) {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         listening = false;
+        setTranscriptEditable(true);
         btn.textContent = '🎙 ابدأ التسميع';
         setStatus('لم يُسمح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح ثم حاول مرة أخرى.');
       } else if (e.error === 'no-speech') {
@@ -275,11 +291,12 @@
     recognition.onend = function () {
       if (sessionFinal.trim()) finalText = mergeChunk(finalText, sessionFinal);
       sessionFinal = '';
-      var tr = el('ts-transcript'); if (tr) tr.textContent = finalText.trim();
+      setTranscript(finalText.trim());
       if (listening) { // إعادة تشغيل تلقائية بعد توقف المتصفح عند السكوت
         try { recognition.start(); } catch (e) { setTimeout(function () { if (listening) { try { recognition.start(); } catch (e2) {} } }, 300); }
         return;
       }
+      setTranscriptEditable(true);
       btn.textContent = '🎙 ابدأ التسميع';
       if (finalText.trim()) correct(finalText);
     };
@@ -287,14 +304,20 @@
       if (!current) { ensureLoaded(); return; }
       if (listening) {
         listening = false;
-        try { recognition.stop(); } catch (e) { if (finalText.trim()) correct(finalText); }
+        try { recognition.stop(); } catch (e) {
+          setTranscriptEditable(true);
+          if (finalText.trim()) correct(finalText);
+        }
         btn.textContent = '🎙 ابدأ التسميع';
       } else {
         finalText = ''; sessionFinal = '';
-        var tr = el('ts-transcript'); if (tr) tr.textContent = '';
+        setTranscript('');
+        setTranscriptEditable(false);
+        var result = el('ts-result'); if (result) result.style.display = 'none';
+        var confirm = el('ts-confirm'); if (confirm) confirm.textContent = '';
         listening = true;
         btn.textContent = '⏹ أوقف وصحّح';
-        setStatus('أستمع إليك… سمّع الحديث غيبًا، ثم اضغط «أوقف وصحّح».');
+        setStatus('أستمع إليك… سمّع الحديث غيبًا، ثم اضغط «أوقف وصحّح». بعدها تقدر تعدّل النص الظاهر.');
         try { recognition.start(); } catch (e) { /* يعمل أصلًا */ }
       }
     });
@@ -327,7 +350,30 @@
       toggle.textContent = hidden ? '👁 إظهار المتن' : '🙈 إخفاء المتن للتسميع غيبًا';
     });
     var check = el('ts-check');
-    if (check) check.addEventListener('click', function () { correct(el('ts-typed').value); });
+    if (check) check.addEventListener('click', function () {
+      finalText = getTranscript().trim();
+      correct(finalText);
+    });
+    var clear = el('ts-clear');
+    if (clear) clear.addEventListener('click', function () {
+      if (listening) return;
+      finalText = '';
+      setTranscript('');
+      var result = el('ts-result'); if (result) result.style.display = 'none';
+      var confirm = el('ts-confirm'); if (confirm) confirm.textContent = '';
+      setStatus('');
+    });
+    var transcript = el('ts-transcript');
+    if (transcript) transcript.addEventListener('input', function () {
+      if (listening) return;
+      // أي تعديل يدوي يلغي نتيجة التصحيح السابقة حتى يعيد المستخدم التصحيح
+      var result = el('ts-result');
+      if (result && result.style.display !== 'none') {
+        result.style.display = 'none';
+        var confirm = el('ts-confirm'); if (confirm) confirm.textContent = '';
+        setStatus('عدّلت النص. اضغط «صحّح النص» لعرض النتيجة الجديدة، ثم سجّلها منجزًا متقنًا أو يحتاج مراجعة.');
+      }
+    });
     var hintBtn = el('ts-hint-btn');
     if (hintBtn) hintBtn.addEventListener('click', function () {
       if (!current) return;
