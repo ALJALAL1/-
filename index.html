@@ -48,7 +48,8 @@ label{font-size:13px;font-weight:700;display:block;margin-top:12px}
 .ts-score{font-size:19px;font-weight:800;color:var(--green)}
 button:disabled{opacity:.45;cursor:default}
 #ts-mic{width:100%;margin-top:12px;font-size:16px;padding:15px}
-#ts-transcript{min-height:24px;line-height:1.9;font-size:15px}
+#ts-transcript{line-height:1.9;font-size:16px;resize:vertical}
+#ts-transcript[readonly]{background:#f7faf7;color:var(--muted)}
 
 /* الوضع الداكن */
 :root{color-scheme:light}
@@ -126,14 +127,15 @@ html[data-theme="dark"] .ts-extra{color:#ffb25e;background:#3a2d14}
  <p class="note" id="ts-hint"></p>
  <button id="ts-mic">🎙 ابدأ التسميع</button>
  <p class="note" id="ts-status"></p>
- <div id="ts-transcript"></div>
- <label>أو اكتب تسميعك هنا</label><textarea id="ts-typed" rows="3" placeholder="اكتب الحديث كما حفظته، بلا تشكيل…"></textarea>
- <div class="actions"><button id="ts-check">صحّح</button></div>
+ <label for="ts-transcript">نص تسميعك (قابل للتعديل)</label>
+ <textarea id="ts-transcript" rows="4" placeholder="سيظهر كلامك هنا بعد التسميع بالميكروفون. يمكنك تعديله: احذف كلمة، أو أضف كلمة لم تُسمَع، أو اكتب تسميعك بنفسك…"></textarea>
+ <p class="note">بعد ما تعدّل النص اضغط «صحّح النص»، ثم سجّله منجزًا متقنًا أو يحتاج مراجعة.</p>
+ <div class="actions"><button id="ts-check">✓ صحّح النص</button><button class="secondary" id="ts-clear">مسح النص</button></div>
  <div id="ts-result" style="display:none">
   <section style="margin-top:14px"><div class="ts-score" id="ts-score"></div>
   <div class="ts-matn" id="ts-corrected"></div>
   <p class="note" id="ts-missed"></p>
-  <div class="actions"><button id="ts-mark-done">✓ سجّله متقنًا</button><button class="secondary" id="ts-mark-weak">يحتاج مراجعة</button></div>
+  <div class="actions"><button id="ts-mark-done">✓ سجّله منجزًا متقنًا</button><button class="secondary" id="ts-mark-weak">يحتاج مراجعة</button></div>
   <p class="note" id="ts-confirm"></p></section>
  </div>
  </section>
