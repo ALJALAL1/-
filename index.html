@@ -49,6 +49,8 @@ button:disabled{opacity:.45;cursor:default}
 #ts-mic{width:100%;margin-top:12px;font-size:16px;padding:15px}
 #ts-transcript{line-height:1.9;font-size:16px;resize:vertical}
 #ts-transcript[readonly]{background:#f7faf7;color:var(--muted)}
+.ts-audio-actions{display:grid;grid-template-columns:1fr auto auto;gap:9px;margin-top:12px}
+.ts-audio-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 </style>
 </head>
 <body>
@@ -105,6 +107,12 @@ button:disabled{opacity:.45;cursor:default}
  <div class="ts-matn" id="ts-matn">جارٍ تحميل المتن…</div>
  <div class="actions"><button class="secondary" id="ts-toggle">🙈 إخفاء المتن للتسميع غيبًا</button><button class="secondary" id="ts-hint-btn">💡 الكلمة التالية</button></div>
  <p class="note" id="ts-hint"></p>
+ <div class="ts-audio-actions"><button id="ts-listen">🔊 استمع للحديث</button><button class="secondary" id="ts-listen-pause" disabled>⏸ إيقاف مؤقت</button><button class="secondary" id="ts-listen-stop" disabled>⏹ إيقاف</button></div>
+ <div class="ts-audio-options">
+  <span><label for="ts-listen-rate">سرعة القراءة</label><select id="ts-listen-rate"><option value="0.75">بطيئة</option><option value="0.9" selected>هادئة</option><option value="1">طبيعية</option><option value="1.15">سريعة</option></select></span>
+  <span><label for="ts-listen-repeat">تكرار القراءة</label><select id="ts-listen-repeat"><option value="1" selected>مرة واحدة</option><option value="3">٣ مرات</option><option value="5">٥ مرات</option><option value="10">١٠ مرات</option></select></span>
+ </div>
+ <p class="note" id="ts-listen-status"></p>
  <button id="ts-mic">🎙 ابدأ التسميع</button>
  <p class="note" id="ts-status"></p>
  <label for="ts-transcript">نص تسميعك (قابل للتعديل)</label>
