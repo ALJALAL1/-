@@ -36,7 +36,7 @@
 
   <form id="quizForm">
     <div class="card">
-      <label class="name" for="studentName">اسم الطالب</label>
+      <label class="name" for="studentName">اسم الطالب الثلاثي</label>
       <input type="text" id="studentName" placeholder="اكتب اسمك الكامل" required>
     </div>
     <div id="questions"></div>
@@ -103,8 +103,11 @@ document.getElementById('modeNote').textContent = demo
 document.getElementById('quizForm').addEventListener('submit', async function(e){
   e.preventDefault();
   const err=document.getElementById('errMsg'); err.style.display='none';
-  const name=document.getElementById('studentName').value.trim();
-  if(!name){ err.textContent='اكتب اسمك أولاً.'; err.style.display='block'; return; }
+  const name=document.getElementById('studentName').value.trim().replace(/\s+/g,' ');
+  const parts=name.split(' ');
+  const bad=['وش','ايش','مجهول','طالب','اختبار','تجربة','test','name','لا','ما','ادري','مدري','xxx','abc'];
+  const validName=parts.length>=3 && parts.every(w=>/^[\u0600-\u06FF]{2,}$/.test(w) && !bad.includes(w) && !/^(.)\1+$/.test(w));
+  if(!validName){ err.textContent='اكتب اسمك الثلاثي الحقيقي بالعربية، مثل: محمد أحمد علي. الأسماء الغريبة أو الناقصة مرفوضة.'; err.style.display='block'; document.getElementById('studentName').focus(); return; }
   let score=0, answered=0;
   QUESTIONS.forEach(function(_,i){
     const sel=document.querySelector('input[name="q'+i+'"]:checked');
