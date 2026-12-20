@@ -118,139 +118,6 @@
     if (tr) tr.readOnly = !editable;
   }
 
-  /* قراءة الحديث صوتيًا بصوت عربي من الجهاز (Web Speech Synthesis) */
-  var speechToken = 0;       // يبطل callbacks القراءة الملغاة
-  var speechChunks = [];
-  var speechChunkIndex = 0;
-  var speechRepeatsLeft = 0;
-  var speechPaused = false;
-
-  function setListenStatus(msg) {
-    var s = el('ts-listen-status');
-    if (s) s.textContent = msg || '';
-  }
-  function updateListenButtons(active) {
-    var pause = el('ts-listen-pause');
-    var stop = el('ts-listen-stop');
-    if (pause) {
-      pause.disabled = !active;
-      pause.textContent = speechPaused ? '▶ استئناف' : '⏸ إيقاف مؤقت';
-    }
-    if (stop) stop.disabled = !active;
-  }
-  function pickArabicVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    var voices = window.speechSynthesis.getVoices() || [];
-    var arabic = voices.filter(function (v) {
-      return /^ar([_-]|$)/i.test(v.lang || '');
-    });
-    if (!arabic.length) return null;
-    return arabic.filter(function (v) { return /^ar[-_]SA$/i.test(v.lang || ''); })[0]
-      || arabic.filter(function (v) { return /saudi|arabic|عربي/i.test(v.name || ''); })[0]
-      || arabic[0];
-  }
-  function speechText(text) {
-    return String(text || '')
-      .replace(/[«»﴿﴾()\[\]{}]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-  function splitSpeechChunks(text) {
-    var clean = speechText(text);
-    if (!clean) return [];
-    var parts = clean.match(/[^.؟!؛:]+[.؟!؛:]?/g) || [clean];
-    var chunks = [];
-    parts.forEach(function (part) {
-      var words = part.trim().split(/\s+/).filter(Boolean);
-      var chunk = '';
-      words.forEach(function (word) {
-        if (chunk && (chunk.length + word.length + 1) > 180) {
-          chunks.push(chunk);
-          chunk = word;
-        } else {
-          chunk = chunk ? chunk + ' ' + word : word;
-        }
-      });
-      if (chunk) chunks.push(chunk);
-    });
-    return chunks;
-  }
-  function stopListening(silent) {
-    speechToken++;
-    speechChunks = [];
-    speechChunkIndex = 0;
-    speechRepeatsLeft = 0;
-    speechPaused = false;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    updateListenButtons(false);
-    if (!silent) setListenStatus('');
-  }
-  function speakNextChunk(token) {
-    if (token !== speechToken) return;
-    if (speechChunkIndex >= speechChunks.length) {
-      if (speechRepeatsLeft > 1) {
-        speechRepeatsLeft--;
-        speechChunkIndex = 0;
-        setListenStatus('إعادة قراءة الحديث… تبقّى ' + speechRepeatsLeft + ' من مرات التكرار.');
-      } else {
-        stopListening(true);
-        setListenStatus('انتهت قراءة الحديث.');
-        return;
-      }
-    }
-    var voice = pickArabicVoice();
-    var utterance = new SpeechSynthesisUtterance(speechChunks[speechChunkIndex]);
-    utterance.lang = voice ? voice.lang : 'ar-SA';
-    if (voice) utterance.voice = voice;
-    var rateEl = el('ts-listen-rate');
-    utterance.rate = rateEl ? Number(rateEl.value) || 0.9 : 0.9;
-    utterance.pitch = 1;
-    utterance.onend = function () {
-      if (token !== speechToken) return;
-      speechChunkIndex++;
-      speakNextChunk(token);
-    };
-    utterance.onerror = function (e) {
-      if (token !== speechToken) return;
-      if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
-      stopListening(true);
-      setListenStatus('تعذّرت القراءة الصوتية في هذا المتصفح. جرّب كروم وتأكد من وجود صوت عربي في إعدادات تحويل النص إلى كلام بالجهاز.');
-    };
-    window.speechSynthesis.speak(utterance);
-  }
-  function listenToCurrent() {
-    if (!current) { ensureLoaded(); return; }
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-      setListenStatus('القراءة الصوتية غير مدعومة في هذا المتصفح. جرّب كروم.');
-      return;
-    }
-    stopListening(true);
-    speechChunks = splitSpeechChunks(current.text);
-    speechChunkIndex = 0;
-    var repeatEl = el('ts-listen-repeat');
-    speechRepeatsLeft = repeatEl ? Math.max(1, Number(repeatEl.value) || 1) : 1;
-    speechPaused = false;
-    var token = ++speechToken;
-    updateListenButtons(true);
-    setListenStatus(pickArabicVoice()
-      ? 'جارٍ قراءة الحديث ' + current.n + '…'
-      : 'جارٍ محاولة قراءة الحديث ' + current.n + '… إذا لم يظهر صوت عربي، فعّل صوتًا عربيًا من إعدادات تحويل النص إلى كلام في جهازك.');
-    speakNextChunk(token);
-  }
-  function toggleListenPause() {
-    if (!('speechSynthesis' in window) || !speechChunks.length) return;
-    if (speechPaused) {
-      window.speechSynthesis.resume();
-      speechPaused = false;
-      setListenStatus('استُؤنفت قراءة الحديث.');
-    } else {
-      window.speechSynthesis.pause();
-      speechPaused = true;
-      setListenStatus('أُوقفت القراءة مؤقتًا.');
-    }
-    updateListenButtons(true);
-  }
-
   /* تحميل الأحاديث عند أول فتح لقسم التسميع فقط */
   function ensureLoaded() {
     if (hadiths || loading) return;
@@ -298,7 +165,6 @@
     current = hadiths[n - 1];
     hintIndex = 0;
     finalText = '';
-    stopListening();
     var sel = el('ts-select'); if (sel) sel.value = String(n);
     var jump = el('ts-jump'); if (jump) jump.value = n;
     var title = el('ts-title');
@@ -444,8 +310,7 @@
         }
         btn.textContent = '🎙 ابدأ التسميع';
       } else {
-        stopListening();
-        finalText = ''; sessionFinal = '';
+            finalText = ''; sessionFinal = '';
         setTranscript('');
         setTranscriptEditable(false);
         var result = el('ts-result'); if (result) result.style.display = 'none';
@@ -484,18 +349,6 @@
       var hidden = matn.classList.toggle('ts-blur');
       toggle.textContent = hidden ? '👁 إظهار المتن' : '🙈 إخفاء المتن للتسميع غيبًا';
     });
-    var listen = el('ts-listen');
-    if (listen) listen.addEventListener('click', listenToCurrent);
-    var listenPause = el('ts-listen-pause');
-    if (listenPause) listenPause.addEventListener('click', toggleListenPause);
-    var listenStop = el('ts-listen-stop');
-    if (listenStop) listenStop.addEventListener('click', function () {
-      stopListening(true);
-      setListenStatus('أُوقفت قراءة الحديث.');
-    });
-    if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
-      window.speechSynthesis.addEventListener('voiceschanged', function () { pickArabicVoice(); });
-    }
     var check = el('ts-check');
     if (check) check.addEventListener('click', function () {
       finalText = getTranscript().trim();
