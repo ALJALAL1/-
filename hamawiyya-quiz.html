@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار الحموية لابن تيمية</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f6f3;color:#1c2b21;margin:0;padding:16px;line-height:1.8}
+  .wrap{max-width:760px;margin:0 auto}
+  header{background:#0f5132;color:#fff;border-radius:16px;padding:24px;text-align:center;margin-bottom:16px}
+  header h1{margin:0 0 6px;font-size:26px}
+  header p{margin:0;opacity:.92}
+  .card{background:#fff;border:1px solid #dfe7df;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  label.name{display:block;font-weight:700;margin-bottom:6px}
+  input[type=text]{width:100%;padding:12px;border:1px solid #b9c9ba;border-radius:10px;font-size:17px}
+  .q{font-weight:700;font-size:18px;margin-bottom:10px}
+  .opt{display:block;border:1px solid #dfe7df;border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer;background:#fbfdfb}
+  .opt:hover{background:#eef6ee}
+  .opt input{margin-left:8px;transform:scale(1.2)}
+  button{width:100%;padding:15px;font-size:19px;font-weight:700;border:0;border-radius:12px;background:#0f5132;color:#fff;cursor:pointer}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  #result{display:none;text-align:center}
+  #result .score{font-size:42px;font-weight:800;color:#0f5132}
+  .note{font-size:14px;color:#5a6b5e;text-align:center}
+  .err{color:#a11;font-weight:700;text-align:center;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>اختبار الحموية</h1>
+    <p>لشيخ الإسلام ابن تيمية رحمه الله — من بداية الكتاب إلى صفحة 68 تقريباً</p>
+    <p>20 سؤالاً من اختيار من متعدد</p>
+  </header>
+
+  <form id="quizForm">
+    <div class="card">
+      <label class="name" for="studentName">اسم الطالب</label>
+      <input type="text" id="studentName" placeholder="اكتب اسمك الكامل" required>
+    </div>
+    <div id="questions"></div>
+    <p class="err" id="errMsg"></p>
+    <button type="submit" id="submitBtn">إرسال الإجابات</button>
+    <p class="note" id="modeNote"></p>
+  </form>
+
+  <div class="card" id="result">
+    <div>درجتك يا <span id="rName"></span></div>
+    <div class="score"><span id="rScore"></span> / <span id="rTotal"></span></div>
+    <p id="rMsg"></p>
+    <p class="note" id="rSave"></p>
+  </div>
+</div>
+
+<script>
+/* ===== إعدادات Supabase: املأها من حسابك، أو اتركها فارغة للوضع التجريبي ===== */
+const SUPABASE_URL = "https://mfszcvgoatxdjxoydasp.supabase.co";       // مثال: https://xxxx.supabase.co
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mc3pjdmdvYXR4ZGp4b3lkYXNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NTg1MjEsImV4cCI6MjExMzMzNDUyMX0._7J_JfXg3OQWscnhzYRkr8QjNJBJzQRgMEQmMEDMsE0";  // مفتاح anon العام من إعدادات المشروع
+/* =========================================================================== */
+
+const QUESTIONS = [
+ {q:"لماذا سُمّيت الرسالة بـ«الحموية»؟",o:["لأنها كُتبت في مدينة حماة","لأن السائل من أهل حماة بالشام","لأنها شرح لكتاب لأهل حماة","لأن ابن تيمية وُلد في حماة"]},
+ {q:"في أي سنة سُئل ابن تيمية هذا السؤال كما في مقدمة الرسالة؟",o:["سنة 698 هـ","سنة 728 هـ","سنة 661 هـ","سنة 750 هـ"]},
+ {q:"ما أول ما قرّره ابن تيمية في جوابه عن آيات الصفات وأحاديثها؟",o:["أنها من المتشابه الذي لا يُعلم معناه","قولنا فيها ما قاله الله ورسوله والسابقون الأولون وأئمة الهدى","أن العقل مقدَّم على النقل عند التعارض","أنها تُفوَّض ألفاظاً ومعاني"]},
+ {q:"من الأمثلة التي ذكرها السائل من آيات الصفات:",o:["﴿الرحمن على العرش استوى﴾","﴿قل هو الله أحد﴾","﴿إن الله مع الصابرين﴾ فقط","﴿وهو بكل شيء عليم﴾ فقط"]},
+ {q:"من الأمثلة التي ذكرها السائل من أحاديث الصفات:",o:["حديث «إنما الأعمال بالنيات»","حديث «إن قلوب بني آدم بين أصبعين من أصابع الرحمن»","حديث «الدين النصيحة»","حديث «الطهور شطر الإيمان»"]},
+ {q:"ما وجه استدلال ابن تيمية بأن النبي ﷺ علّم أمته كل شيء حتى الخراءة (آداب قضاء الحاجة)؟",o:["أنه يستحيل أن يترك باب الإيمان بالله وأسمائه وصفاته ملتبساً بلا بيان","أن أحكام الطهارة أهم من العقيدة","أن الصفات لا تُعلم إلا بالعقل","أن السلف لم يتكلموا في الصفات"]},
+ {q:"باب الأسماء والصفات عند ابن تيمية هو:",o:["باب فرعي لا يضر الجهل به","أصل الدين وأساس الهداية","من مسائل الفروع العملية","مما يُترك للفلاسفة"]},
+ {q:"مذهب السلف في الصفات وسط بين:",o:["الإثبات والتعطيل","التمثيل والتعطيل","التفويض والتأويل","الإفراط والتفريط في العبادة"]},
+ {q:"معنى «الإثبات بلا تمثيل» عند السلف:",o:["إثبات الصفة على وجه يليق بالله من غير تشبيهها بصفات الخلق","نفي الصفة وإثبات اللفظ فقط","إثبات الصفة كصفة المخلوق تماماً","تأويل الصفة إلى معنى آخر"]},
+ {q:"معنى «التنزيه بلا تعطيل»:",o:["تنزيه الله عن مشابهة الخلق مع إثبات ما وصف به نفسه","نفي جميع الصفات تنزيهاً له","إثبات الصفات مع تشبيهها بالخلق","تفويض المعنى والكيف معاً"]},
+ {q:"قول الأئمة كمالك والأوزاعي والثوري والليث في أحاديث الصفات: «أمروها كما جاءت بلا كيف»، فقوله «أمروها كما جاءت» ردٌّ على:",o:["الممثلة","المعطلة","الخوارج","القدرية"]},
+ {q:"وقولهم «بلا كيف» ردٌّ على:",o:["المعطلة","الممثلة المشبهة","المرجئة","الشيعة"]},
+ {q:"جواب الإمام مالك لمن سأله: «الرحمن على العرش استوى، كيف استوى؟»:",o:["استوى بمعنى استولى","الاستواء غير مجهول، والكيف غير معقول، والإيمان به واجب، والسؤال عنه بدعة","لا نعلم معنى الاستواء أصلاً","استواء كاستواء الملوك على عروشهم"]},
+ {q:"ما الذي نفاه مالك وربيعة في قولهما «الكيف غير معقول»؟",o:["حقيقة الصفة","العلم بكيفية الصفة","معنى الصفة في اللغة","وجوب الإيمان بالصفة"]},
+ {q:"قول الأوزاعي: «كنا والتابعون متوافرون نقول: إن الله تعالى ذكره فوق عرشه، ونؤمن بما وردت به السنة من صفاته» يدل على:",o:["أن إثبات العلو والصفات كان مشهوراً في زمن التابعين","أن التابعين كانوا مفوضة","أن الأوزاعي خالف السلف","أن الصفات أُحدثت بعد التابعين"]},
+ {q:"لماذا قال الأوزاعي قوله السابق؟",o:["رداً على من أنكر العلو والصفات كالجهمية، ليعرف الناس مذهب السلف","لأنه سُئل عن الفقه","لأنه كان يشرح كتاباً في اللغة","طلباً للشهرة"]},
+ {q:"الطوائف المنحرفة عن طريقة السلف في نصوص الصفات عند ابن تيمية ثلاث، منها أهل التأويل، وهم:",o:["الفلاسفة والباطنية","المتكلمون والمعتزلة ومن سلك مسلكهم","المنسوبون للسنة من أهل التجهيل","الخوارج"]},
+ {q:"أهل التجهيل عند ابن تيمية هم من:",o:["ينسبون إلى الرسول ﷺ وأصحابه الجهل بمعاني نصوص الصفات","يجهلون أحكام الصلاة","ينكرون وجود الله","يشبهون الله بخلقه"]},
+ {q:"قاعدة «الكلام في الصفات فرع عن الكلام في الذات» معناها:",o:["كما نثبت ذات الله إثبات وجود لا إثبات تكييف، فكذلك نثبت صفاته إثبات وجود لا تكييف","الصفات هي عين الذات","لا يجوز الكلام في الصفات مطلقاً","معرفة كيفية الصفة لازمة لمعرفة الذات"]},
+ {q:"من أصول بدعة تعطيل الصفات في الإسلام كما ذكر ابن تيمية أنها تلقفت عن:",o:["الصحابة والتابعين","الجعد بن درهم والجهم بن صفوان ومن أخذ عن اليهود والصابئة والفلاسفة","الأئمة الأربعة","أهل الحديث"]}
+];
+
+/* مفتاح التصحيح داخل المتصفح (انظر ملحوظة الشرح عن التصحيح الخادمي) */
+const ANSWERS = [1,0,1,0,1,0,1,1,0,0,1,1,1,1,0,0,1,0,0,1];
+
+const box = document.getElementById('questions');
+QUESTIONS.forEach(function(item,i){
+  const div=document.createElement('div'); div.className='card';
+  let html='<div class="q">'+(i+1)+'. '+item.q+'</div>';
+  item.o.forEach(function(opt,j){
+    html+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'">'+opt+'</label>';
+  });
+  div.innerHTML=html; box.appendChild(div);
+});
+
+const demo = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+document.getElementById('modeNote').textContent = demo
+  ? 'وضع تجريبي: ستظهر الدرجة فقط ولن تُحفظ النتيجة.'
+  : 'ستُحفظ نتيجتك عند إرسالها.';
+
+document.getElementById('quizForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const err=document.getElementById('errMsg'); err.style.display='none';
+  const name=document.getElementById('studentName').value.trim();
+  if(!name){ err.textContent='اكتب اسمك أولاً.'; err.style.display='block'; return; }
+  let score=0, answered=0;
+  QUESTIONS.forEach(function(_,i){
+    const sel=document.querySelector('input[name="q'+i+'"]:checked');
+    if(sel){ answered++; if(parseInt(sel.value,10)===ANSWERS[i]) score++; }
+  });
+  if(answered<QUESTIONS.length){
+    err.textContent='بقي '+(QUESTIONS.length-answered)+' سؤال بلا إجابة، أكملها ثم أرسل.';
+    err.style.display='block'; return;
+  }
+  const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='جارٍ الإرسال...';
+  let saveMsg='وضع تجريبي: لم تُحفظ النتيجة.';
+  if(!demo){
+    try{
+      const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/results',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,
+                 'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Prefer':'return=minimal'},
+        body:JSON.stringify({name:name,score:score,total:QUESTIONS.length})
+      });
+      saveMsg = res.ok ? 'حُفظت نتيجتك بنجاح.' : 'ظهرت درجتك لكن تعذّر حفظها، أخبر معلمك.';
+    }catch(_){ saveMsg='ظهرت درجتك لكن تعذّر حفظها، تحقق من الاتصال وأخبر معلمك.'; }
+  }
+  document.getElementById('quizForm').style.display='none';
+  const r=document.getElementById('result'); r.style.display='block';
+  document.getElementById('rName').textContent=name;
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rTotal').textContent=QUESTIONS.length;
+  const pct=score/QUESTIONS.length;
+  document.getElementById('rMsg').textContent =
+    pct>=0.9?'ممتاز، بارك الله فيك.':pct>=0.75?'جيد جداً، واصل.':pct>=0.5?'جيد، راجع ما فاتك.':'راجع الكتاب مرة أخرى ثم أعد المحاولة.';
+  document.getElementById('rSave').textContent=saveMsg;
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+</script>
+</body>
+</html>
