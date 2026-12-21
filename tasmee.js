@@ -310,6 +310,12 @@
         }
         btn.textContent = '🎙 ابدأ التسميع';
       } else {
+        var listenBox = el('ts-listen-box');
+        if (listenBox && listenBox.style.display !== 'none') {
+          listenBox.innerHTML = ''; listenBox.style.display = 'none';
+          var listenBtn = el('ts-listen-btn');
+          if (listenBtn) listenBtn.textContent = '🎧 استمع للمتن بصوت بشري (مجلس سماع الشيخ القاسم)';
+        }
             finalText = ''; sessionFinal = '';
         setTranscript('');
         setTranscriptEditable(false);
@@ -319,6 +325,33 @@
         btn.textContent = '⏹ أوقف وصحّح';
         setStatus('أستمع إليك… سمّع الحديث غيبًا، ثم اضغط «أوقف وصحّح». بعدها تقدر تعدّل النص الظاهر.');
         try { recognition.start(); } catch (e) { /* يعمل أصلًا */ }
+      }
+    });
+  }
+
+  /* سماع المتن بصوت بشري: مجلس سماع الشيخ د. عبد المحسن القاسم
+     قراءة بشرية للكتاب كاملًا داخل الموقع، غير مقسمة حديثًا حديثًا */
+  function setupListen() {
+    var mic = el('ts-mic');
+    if (!mic || el('ts-listen')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'ts-listen';
+    wrap.innerHTML =
+      '<button class="secondary" id="ts-listen-btn" style="width:100%;margin-top:12px;font-size:16px;padding:15px">🎧 استمع للمتن بصوت بشري (مجلس سماع الشيخ القاسم)</button>' +
+      '<div id="ts-listen-box" style="display:none;margin-top:12px"></div>' +
+      '<p class="note">قراءة بشرية لعمدة الأحكام كاملة من داخل الموقع. التسجيل غير مقسّم حديثًا حديثًا، وقد تختلف بعض الروايات فيه عن المتن المشكّل أعلاه.</p>';
+    mic.parentNode.insertBefore(wrap, mic);
+    el('ts-listen-btn').addEventListener('click', function () {
+      var box = el('ts-listen-box');
+      var btn = el('ts-listen-btn');
+      if (box.style.display === 'none') {
+        box.innerHTML = '<iframe id="ts-listen-frame" src="https://www.youtube-nocookie.com/embed/mWE2ryh6Ktg?rel=0" title="مجلس سماع العمدة في الأحكام — الشيخ د. عبد المحسن القاسم" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe>';
+        box.style.display = '';
+        btn.textContent = '⏹ إخفاء مشغّل السماع';
+      } else {
+        box.innerHTML = '';
+        box.style.display = 'none';
+        btn.textContent = '🎧 استمع للمتن بصوت بشري (مجلس سماع الشيخ القاسم)';
       }
     });
   }
@@ -388,6 +421,7 @@
     if (done) done.addEventListener('click', function () { mark('done'); });
     var weak = el('ts-mark-weak');
     if (weak) weak.addEventListener('click', function () { mark('weak'); });
+    setupListen();
     setupMic();
   }
 
