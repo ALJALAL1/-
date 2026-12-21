@@ -94,6 +94,7 @@
   var recognition = null;
   var listening = false;     // المستخدم يريد الاستماع (لإعادة التشغيل التلقائي)
   var finalText = '';
+  var chapterMode = null;    // تسميع باب كامل {from, to, name} أو null
 
   function el(id) { return document.getElementById(id); }
   function esc(s) {
@@ -129,6 +130,7 @@
         hadiths = data;
         loading = false;
         buildSelector();
+        buildChapterSelector();
         selectHadith(1);
         setStatus('');
       })
@@ -162,6 +164,7 @@
   function selectHadith(n) {
     if (!hadiths) return;
     n = Math.max(1, Math.min(hadiths.length, Number(n) || 1));
+    chapterMode = null;
     current = hadiths[n - 1];
     hintIndex = 0;
     finalText = '';
@@ -170,7 +173,7 @@
     var title = el('ts-title');
     if (title) title.textContent = current.chapter + ' · الحديث ' + current.n + ' من ' + hadiths.length;
     var matn = el('ts-matn');
-    if (matn) { matn.textContent = current.text; matn.classList.remove('ts-blur'); }
+    if (matn) { matn.textContent = current.text; matn.classList.remove('ts-blur'); matn.style.whiteSpace = ''; }
     var toggle = el('ts-toggle');
     if (toggle) toggle.textContent = '🙈 إخفاء المتن للتسميع غيبًا';
     setTranscript('');
@@ -222,14 +225,17 @@
       if (typeof data === 'undefined' || !data || !Array.isArray(data.states)) throw new Error('no tracker');
       var cycleEl = el('cycle');
       var cycle = Math.max(1, Math.min(3, Number(cycleEl && cycleEl.value) || 1));
-      data.states[cycle - 1][current.n] = state;
+      var markFrom = chapterMode ? chapterMode.from : current.n;
+      var markTo = chapterMode ? chapterMode.to : current.n;
+      for (var mi = markFrom; mi <= markTo; mi++) data.states[cycle - 1][mi] = state;
       if (typeof persist === 'function') persist();
       if (typeof renderHadiths === 'function') renderHadiths();
       var names = ['الأولى', 'الثانية', 'الثالثة'];
       if (confirm) {
+        var what = chapterMode ? ('الباب كاملًا (الأحاديث ' + chapterMode.from + '–' + chapterMode.to + ')') : ('الحديث ' + current.n);
         confirm.textContent = state === 'done'
-          ? '✓ سُجّل الحديث ' + current.n + ' متقنًا في الدورة ' + names[cycle - 1] + '.'
-          : '✓ سُجّل الحديث ' + current.n + ' «يحتاج مراجعة» في الدورة ' + names[cycle - 1] + '.';
+          ? '✓ سُجّل ' + what + ' متقنًا في الدورة ' + names[cycle - 1] + '.'
+          : '✓ سُجّل ' + what + ' «يحتاج مراجعة» في الدورة ' + names[cycle - 1] + '.';
       }
     } catch (e) {
       if (confirm) confirm.textContent = 'تعذّر التسجيل في المُتتبِّع، سجّله يدويًا من تبويب الأحاديث.';
@@ -374,6 +380,74 @@
     });
   }
 
+  /* تسميع باب كامل: يختار الشخص الباب ويسمّع أحاديثه كلها وراء بعضها
+     في جلسة واحدة دون ضغط «التالي» بين حديث وحديث، والتصحيح على الباب كله */
+  function buildChapterSelector() {
+    var sel = el('ts-chapter-select');
+    if (!sel || !hadiths) return;
+    sel.innerHTML = '';
+    CHAPTERS.forEach(function (ch, i) {
+      var opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = hadiths[ch[0] - 1].chapter + ' (الأحاديث ' + ch[0] + '–' + ch[1] + ')';
+      sel.appendChild(opt);
+    });
+    if (current) {
+      for (var i = 0; i < CHAPTERS.length; i++) {
+        if (current.n >= CHAPTERS[i][0] && current.n <= CHAPTERS[i][1]) { sel.value = String(i); break; }
+      }
+    }
+  }
+  function arabicNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+  }
+  function startChapter() {
+    if (!hadiths) { ensureLoaded(); return; }
+    var sel = el('ts-chapter-select');
+    var ch = CHAPTERS[Number(sel && sel.value) || 0];
+    if (!ch) return;
+    var name = hadiths[ch[0] - 1].chapter;
+    var texts = [];
+    var shown = [];
+    for (var n = ch[0]; n <= ch[1]; n++) {
+      texts.push(hadiths[n - 1].text);
+      shown.push('(' + arabicNum(n) + ') ' + hadiths[n - 1].text);
+    }
+    chapterMode = { from: ch[0], to: ch[1], name: name };
+    current = { n: ch[0], chapter: name, text: texts.join(' ') };
+    hintIndex = 0;
+    finalText = '';
+    var title = el('ts-title');
+    if (title) title.textContent = name + ' · تسميع الباب كاملًا (الأحاديث ' + ch[0] + '–' + ch[1] + ')';
+    var matn = el('ts-matn');
+    if (matn) { matn.textContent = shown.join('\n'); matn.classList.add('ts-blur'); matn.style.whiteSpace = 'pre-line'; }
+    var toggle = el('ts-toggle');
+    if (toggle) toggle.textContent = '👁 إظهار المتن';
+    setTranscript('');
+    setTranscriptEditable(true);
+    var result = el('ts-result'); if (result) result.style.display = 'none';
+    var hint = el('ts-hint'); if (hint) hint.textContent = '';
+    var confirm = el('ts-confirm'); if (confirm) confirm.textContent = '';
+    closeListen();
+    var mic = el('ts-mic');
+    if (mic && !listening) mic.click();
+    setStatus('سمّع أحاديث ' + name + ' كلها وراء بعضها دون توقف، حديثًا بعد حديث، ثم اضغط «أوقف وصحّح».');
+  }
+  function setupChapterMode() {
+    var mic = el('ts-mic');
+    if (!mic || el('ts-chapter')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'ts-chapter';
+    wrap.innerHTML =
+      '<label for="ts-chapter-select">تسميع باب كامل — اختر الباب</label>' +
+      '<select id="ts-chapter-select"></select>' +
+      '<button class="secondary" id="ts-chapter-start" style="width:100%;margin-top:10px;font-size:16px;padding:15px">🎙 ابدأ تسميع الباب كاملًا</button>' +
+      '<p class="note">تسمّع أحاديث الباب كلها في جلسة واحدة، حديثًا بعد حديث دون ضغط «التالي»، والتصحيح يكون على الباب كله.</p>';
+    mic.parentNode.insertBefore(wrap, mic);
+    el('ts-chapter-start').addEventListener('click', startChapter);
+    buildChapterSelector();
+  }
+
   function init() {
     // تحميل الأحاديث عند أول فتح لقسم التسميع، دون المساس بسلوك التنقّل القائم
     if (typeof window.showPage === 'function') {
@@ -439,6 +513,7 @@
     if (done) done.addEventListener('click', function () { mark('done'); });
     var weak = el('ts-mark-weak');
     if (weak) weak.addEventListener('click', function () { mark('weak'); });
+    setupChapterMode();
     setupListen();
     setupMic();
   }
