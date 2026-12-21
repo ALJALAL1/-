@@ -103,12 +103,27 @@
   }
   function setStatus(msg) { var s = el('ts-status'); if (s) s.textContent = msg || ''; }
 
+
+  // جلب بمهلة زمنية وإعادة محاولة واحدة عند فشل الشبكة
+  function fetchWithTimeout(url, ms, attempt) {
+    attempt = attempt || 0;
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
+    return fetch(url, ctrl ? { signal: ctrl.signal } : {})
+      .then(function (r) { if (timer) clearTimeout(timer); return r; })
+      .catch(function (e) {
+        if (timer) clearTimeout(timer);
+        if (attempt < 1) return fetchWithTimeout(url, ms, attempt + 1);
+        throw e;
+      });
+  }
+
   /* تحميل الأحاديث عند أول فتح لقسم التسميع فقط */
   function ensureLoaded() {
     if (hadiths || loading) return;
     loading = true;
     setStatus('جارٍ تحميل متن الأحاديث…');
-    fetch('hadiths.json')
+    fetchWithTimeout('hadiths.json', 10000)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (data) {
         hadiths = data;

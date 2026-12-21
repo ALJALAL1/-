@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صحة التطبيق — مرافق عمدة الأحكام</title>
+<style>body{font-family:-apple-system,Tahoma,Arial,sans-serif;background:#0d1512;color:#e8f0eb;margin:0;padding:20px;line-height:1.9}
+.card{background:#16211c;border:1px solid #26362e;border-radius:14px;padding:16px;margin:12px auto;max-width:640px}
+.ok{color:#5fd39a}.bad{color:#e07a7a}small{color:#9db3a8}</style></head>
+<body><div class="card"><h2>🩺 صحة التطبيق</h2><div id="out">جارٍ الفحص…</div>
+<small>هذه الصفحة تفحص جهازك واتصالك فقط، ولا ترسل أي بيانات لأي مكان.</small></div>
+<script>
+(async function(){
+  var lines=[];
+  function add(name,ok,extra){lines.push((ok?'✅':'❌')+' '+name+(extra?' — '+extra:''))}
+  add('الاتصال بالإنترنت',navigator.onLine);
+  try{localStorage.setItem('__h','1');localStorage.removeItem('__h');add('حفظ التقدم على الجهاز',true)}
+  catch(e){add('حفظ التقدم على الجهاز',false,'التخزين المحلي غير متاح')}
+  var sw=false;
+  if('serviceWorker' in navigator){try{sw=!!(await navigator.serviceWorker.getRegistration())}catch(e){}}
+  add('العمل دون اتصال (Service Worker)',sw);
+  var t0=Date.now();
+  try{var r=await fetch('hadiths.json',{method:'HEAD'});add('ملف متن الأحاديث',r.ok,(Date.now()-t0)+'ms')}
+  catch(e){add('ملف متن الأحاديث',false,'تعذر الوصول')}
+  var errs=[];try{errs=JSON.parse(localStorage.getItem('umdat_errors_v1')||'[]')}catch(e){}
+  add('أخطاء مسجلة على هذا الجهاز',errs.length===0,errs.length?errs.length+' خطأ، آخرها: '+errs[errs.length-1].m:'لا أخطاء');
+  document.getElementById('out').innerHTML=lines.join('<br>');
+})();
+</script></body></html>

@@ -50,6 +50,7 @@
     <div class="score"><span id="rScore"></span> / <span id="rTotal"></span></div>
     <p id="rMsg"></p>
     <p class="note" id="rSave"></p>
+    <button id="retrySave" style="display:none;margin-top:10px">إعادة إرسال النتيجة</button>
   </div>
 </div>
 
@@ -119,17 +120,37 @@ document.getElementById('quizForm').addEventListener('submit', async function(e)
     err.style.display='block'; return;
   }
   const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='جارٍ الإرسال...';
-  let saveMsg='وضع تجريبي: لم تُحفظ النتيجة.';
+  let saveMsg='وضع تجريبي: لم تُحفظ النتيجة.', saved=demo;
+  async function saveResult(){
+    // مهلة 8 ثوانٍ لكل محاولة، وإعادة تلقائية واحدة عند فشل الشبكة
+    for(let attempt=0; attempt<2; attempt++){
+      try{
+        const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),8000);
+        const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/results',{
+          method:'POST', signal:ctrl.signal,
+          headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,
+                   'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Prefer':'return=minimal'},
+          body:JSON.stringify({name:name,score:score,total:QUESTIONS.length})
+        });
+        clearTimeout(timer);
+        if(res.ok) return true;
+        if(res.status<500) return false; // خطأ من الطلب نفسه، الإعادة لن تنفع
+      }catch(_){ /* فشل شبكة أو انتهت المهلة: جرّب مرة أخرى */ }
+    }
+    return false;
+  }
   if(!demo){
-    try{
-      const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/results',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,
-                 'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Prefer':'return=minimal'},
-        body:JSON.stringify({name:name,score:score,total:QUESTIONS.length})
-      });
-      saveMsg = res.ok ? 'حُفظت نتيجتك بنجاح.' : 'ظهرت درجتك لكن تعذّر حفظها، أخبر معلمك.';
-    }catch(_){ saveMsg='ظهرت درجتك لكن تعذّر حفظها، تحقق من الاتصال وأخبر معلمك.'; }
+    saved=await saveResult();
+    saveMsg = saved ? 'حُفظت نتيجتك بنجاح.' : 'ظهرت درجتك لكن تعذّر حفظها. اضغط «إعادة إرسال النتيجة».';
+    const retryBtn=document.getElementById('retrySave');
+    retryBtn.style.display = saved ? 'none' : 'block';
+    retryBtn.onclick=async function(){
+      retryBtn.disabled=true; retryBtn.textContent='جارٍ الإرسال...';
+      const ok=await saveResult();
+      document.getElementById('rSave').textContent = ok ? 'حُفظت نتيجتك بنجاح.' : 'ما زال الحفظ متعذراً، تحقق من الاتصال ثم أعد المحاولة.';
+      retryBtn.style.display = ok ? 'none' : 'block';
+      retryBtn.disabled=false; retryBtn.textContent='إعادة إرسال النتيجة';
+    };
   }
   document.getElementById('quizForm').style.display='none';
   const r=document.getElementById('result'); r.style.display='block';
