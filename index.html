@@ -7,6 +7,11 @@
 <meta name="apple-mobile-web-app-title" content="عمدة الأحكام">
 <link rel="manifest" href="manifest.webmanifest">
 <title>مرافق عمدة الأحكام</title>
+<script>
+(function(){try{var t=localStorage.getItem('umdat_theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+function toggleTheme(){var d=document.documentElement;var t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);try{localStorage.setItem('umdat_theme',t);}catch(e){}var b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الداكن';}
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themeBtn');if(b&&document.documentElement.getAttribute('data-theme')==='dark')b.textContent='☀️ الوضع الفاتح';});
+</script>
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#17231f;--muted:#718078;--green:#176b50;--pale:#e5f1eb;--line:#e5eae6;--gold:#a47725;--red:#b64d4d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Tahoma,Arial,sans-serif}
@@ -49,10 +54,28 @@ button:disabled{opacity:.45;cursor:default}
 #ts-mic{width:100%;margin-top:12px;font-size:16px;padding:15px}
 #ts-transcript{line-height:1.9;font-size:16px;resize:vertical}
 #ts-transcript[readonly]{background:#f7faf7;color:var(--muted)}
+
+/* الوضع الداكن */
+html[data-theme="dark"]{--bg:#0d1512;--card:#16211c;--ink:#e8f0ea;--muted:#9db3a7;--green:#2ea87c;--pale:#1d3329;--line:#26362e;--gold:#d9a94f;--red:#e07a7a;color-scheme:dark}
+html[data-theme="dark"] header{background:linear-gradient(135deg,#08120e,#123528)}
+html[data-theme="dark"] .track{background:#22332b}
+html[data-theme="dark"] .assistant{background:#173026;border-color:#24473a}
+html[data-theme="dark"] button.secondary{background:#1d2c25}
+html[data-theme="dark"] button.danger{background:#3a1f1f}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#101a15}
+html[data-theme="dark"] .tabs{background:#101a15f0}
+html[data-theme="dark"] .hnum{background:#1a2821}
+html[data-theme="dark"] .hnum.done{background:#173d2c;border-color:#256b4c;color:#7fd6ae}
+html[data-theme="dark"] .hnum.weak{background:#3d2f14;border-color:#6b551f;color:#e8c37a}
+html[data-theme="dark"] .pill{background:#1d2c25}
+html[data-theme="dark"] .ts-matn{background:#101a15}
+html[data-theme="dark"] .ts-extra{background:#3d2f14;color:#e8c37a}
+html[data-theme="dark"] #ts-transcript[readonly]{background:#131f19}
+#themeBtn{background:#ffffff20;color:white;padding:7px 12px;border-radius:20px;font-size:12px}
 </style>
 </head>
 <body>
-<header><div class="top"><strong>📚 مرافق عمدة الأحكام</strong><span class="tag">خطة الإتقان</span></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
+<header><div class="top"><strong>📚 مرافق عمدة الأحكام</strong><span class="tag">خطة الإتقان</span><button id="themeBtn" onclick="toggleTheme()">🌙 الوضع الداكن</button></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
 <main>
 <div id="home" class="page active">
  <div class="grid">
