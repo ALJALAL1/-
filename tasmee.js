@@ -182,6 +182,7 @@
     var prev = el('ts-prev'), next = el('ts-next');
     if (prev) prev.disabled = n <= 1;
     if (next) next.disabled = n >= hadiths.length;
+    if (typeof closeListen === 'function') closeListen();
   }
 
   /* التصحيح وعرض النتيجة */
@@ -310,12 +311,7 @@
         }
         btn.textContent = '🎙 ابدأ التسميع';
       } else {
-        var listenBox = el('ts-listen-box');
-        if (listenBox && listenBox.style.display !== 'none') {
-          listenBox.innerHTML = ''; listenBox.style.display = 'none';
-          var listenBtn = el('ts-listen-btn');
-          if (listenBtn) listenBtn.textContent = '🎧 استمع للمتن بصوت بشري (مجلس سماع الشيخ القاسم)';
-        }
+        closeListen();
             finalText = ''; sessionFinal = '';
         setTranscript('');
         setTranscriptEditable(false);
@@ -329,29 +325,51 @@
     });
   }
 
-  /* سماع المتن بصوت بشري: مجلس سماع الشيخ د. عبد المحسن القاسم
-     قراءة بشرية للكتاب كاملًا داخل الموقع، غير مقسمة حديثًا حديثًا */
+  /* سماع الباب بصوت بشري: مجلس سماع الشيخ د. عبد المحسن القاسم
+     توقيتات الأبواب الثمانين مستخرجة من التسجيل نفسه بمطابقة التفريغ مع المتن
+     كل عنصر: [أول حديث، آخر حديث، بداية الباب بالثواني، نهايته] */
+  var CHAPTERS = [[1,10,231,392],[11,16,392,478],[17,20,478,538],[21,22,538,553],[23,28,553,616],[29,36,616,729],[37,39,729,776],[40,44,776,835],[45,54,835,1014],[55,60,1014,1108],[61,64,1108,1149],[65,67,1149,1188],[68,71,1188,1252],[72,78,1252,1331],[79,92,1331,1515],[93,93,1515,1540],[94,99,1540,1600],[100,100,1600,1622],[101,102,1622,1682],[103,106,1682,1728],[107,115,1728,1807],[116,120,1807,1892],[121,123,1892,1918],[124,127,1918,2018],[128,128,2018,2030],[129,129,2030,2041],[130,137,2041,2122],[138,142,2122,2221],[143,146,2221,2296],[147,148,2296,2361],[149,151,2361,2445],[152,165,2445,2581],[166,171,2581,2681],[172,173,2681,2706],[174,180,2706,2789],[181,191,2789,2916],[192,199,2916,3012],[200,202,3012,3061],[203,206,3061,3129],[207,208,3129,3152],[209,212,3152,3204],[213,213,3204,3228],[214,215,3228,3318],[216,216,3318,3330],[217,224,3330,3405],[225,228,3405,3512],[229,233,3512,3552],[234,234,3552,3594],[235,245,3594,3735],[246,247,3735,3786],[248,249,3786,3809],[250,259,3809,3911],[260,264,3911,3958],[265,265,3958,3971],[266,268,3971,4040],[269,273,4040,4101],[274,286,4101,4273],[287,287,4273,4300],[288,290,4300,4370],[291,294,4370,4416],[295,307,4416,4607],[308,310,4607,4654],[311,312,4654,4735],[313,316,4735,4849],[317,324,4849,5009],[325,330,5009,5122],[331,340,5122,5362],[341,345,5362,5516],[346,348,5516,5558],[349,350,5558,5581],[351,357,5581,5697],[358,362,5697,5737],[363,368,5737,5820],[369,378,5820,5956],[379,382,5956,6109],[383,383,6109,6117],[384,386,6117,6157],[387,392,6157,6232],[393,411,6232,6443],[412,414,6443,6481]];
+  function currentChapter() {
+    if (!current) return null;
+    for (var i = 0; i < CHAPTERS.length; i++) {
+      if (current.n >= CHAPTERS[i][0] && current.n <= CHAPTERS[i][1]) return CHAPTERS[i];
+    }
+    return null;
+  }
+  function listenLabel() {
+    var ch = currentChapter();
+    var name = current ? current.chapter : '';
+    return ch ? '🎧 استمع ل' + name + ' (الأحاديث ' + ch[0] + '–' + ch[1] + ')' : '🎧 استمع للمتن بصوت بشري';
+  }
+  function closeListen() {
+    var box = el('ts-listen-box');
+    if (box) { box.innerHTML = ''; box.style.display = 'none'; }
+    var btn = el('ts-listen-btn');
+    if (btn) btn.textContent = listenLabel();
+  }
   function setupListen() {
     var mic = el('ts-mic');
     if (!mic || el('ts-listen')) return;
     var wrap = document.createElement('div');
     wrap.id = 'ts-listen';
     wrap.innerHTML =
-      '<button class="secondary" id="ts-listen-btn" style="width:100%;margin-top:12px;font-size:16px;padding:15px">🎧 استمع للمتن بصوت بشري (مجلس سماع الشيخ القاسم)</button>' +
+      '<button class="secondary" id="ts-listen-btn" style="width:100%;margin-top:12px;font-size:16px;padding:15px"></button>' +
       '<div id="ts-listen-box" style="display:none;margin-top:12px"></div>' +
-      '<p class="note">قراءة بشرية لعمدة الأحكام كاملة من داخل الموقع. التسجيل غير مقسّم حديثًا حديثًا، وقد تختلف بعض الروايات فيه عن المتن المشكّل أعلاه.</p>';
+      '<p class="note">قراءة بشرية لأحاديث هذا الباب فقط من مجلس سماع الشيخ القاسم، تشتغل داخل الموقع وتقف عند نهاية الباب. قد تختلف بعض الروايات في التسجيل عن المتن المشكّل أعلاه، وقد يبدأ المقطع قبل الباب أو بعده بثوانٍ قليلة.</p>';
     mic.parentNode.insertBefore(wrap, mic);
+    el('ts-listen-btn').textContent = listenLabel();
     el('ts-listen-btn').addEventListener('click', function () {
       var box = el('ts-listen-box');
       var btn = el('ts-listen-btn');
       if (box.style.display === 'none') {
-        box.innerHTML = '<iframe id="ts-listen-frame" src="https://www.youtube-nocookie.com/embed/mWE2ryh6Ktg?rel=0" title="مجلس سماع العمدة في الأحكام — الشيخ د. عبد المحسن القاسم" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe>';
+        var ch = currentChapter();
+        var src = 'https://www.youtube-nocookie.com/embed/mWE2ryh6Ktg?rel=0&autoplay=1';
+        if (ch) src += '&start=' + Math.max(0, ch[2] - 2) + '&end=' + ch[3];
+        box.innerHTML = '<iframe id="ts-listen-frame" src="' + src + '" title="مجلس سماع العمدة في الأحكام — الشيخ د. عبد المحسن القاسم" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe>';
         box.style.display = '';
         btn.textContent = '⏹ إخفاء مشغّل السماع';
       } else {
-        box.innerHTML = '';
-        box.style.display = 'none';
-        btn.textContent = '🎧 استمع للمتن بصوت بشري (مجلس سماع الشيخ القاسم)';
+        closeListen();
       }
     });
   }
