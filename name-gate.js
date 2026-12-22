@@ -18,10 +18,16 @@
       fetch(SUPABASE_URL+'/rest/v1/visits',{
         method:'POST',keepalive:true,signal:ctl?ctl.signal:undefined,
         headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,
-                 'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Prefer':'return=minimal'},
+                 'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Prefer':'return=minimal',
+                 'Content-Profile':'public'},
         body:JSON.stringify({name:name})
-      }).catch(function(){}).finally(function(){if(timer)clearTimeout(timer);});
-    }catch(e){/* التسجيل best-effort: لا يعطّل الدخول أبداً */}
+      }).then(function(r){
+        if(!r.ok&&window.console)console.warn('تسجيل الزيارة لم يصل:',r.status);
+      }).catch(function(e){
+        if(window.console)console.warn('تسجيل الزيارة لم يصل:',e&&e.message?e.message:e);
+      }).finally(function(){if(timer)clearTimeout(timer);});
+    }catch(e){/* التسجيل best-effort: لا يعطّل الدخول أبداً */
+      if(window.console)console.warn('تسجيل الزيارة لم يصل:',e&&e.message?e.message:e);}
   }
   function enter(name,gate){
     try{localStorage.setItem(STORE_KEY,name);}catch(e){}
