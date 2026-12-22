@@ -20,6 +20,7 @@
 function toggleTheme(){var d=document.documentElement;var t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);try{localStorage.setItem('umdat_theme',t);}catch(e){}var b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الداكن';}
 document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themeBtn');if(b&&document.documentElement.getAttribute('data-theme')==='dark')b.textContent='☀️ الوضع الفاتح';});
 </script>
+<script>try{var n=(localStorage.getItem('umdat_visitor_name')||'').trim();if(/^[\u0600-\u06FF]+( [\u0600-\u06FF]+)+$/.test(n))document.documentElement.classList.add('name-known');}catch(e){}</script>
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#17231f;--muted:#718078;--green:#176b50;--pale:#e5f1eb;--line:#e5eae6;--gold:#a47725;--red:#b64d4d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Tahoma,Arial,sans-serif}
@@ -80,9 +81,38 @@ html[data-theme="dark"] .ts-matn{background:#101a15}
 html[data-theme="dark"] .ts-extra{background:#3d2f14;color:#e8c37a}
 html[data-theme="dark"] #ts-transcript[readonly]{background:#131f19}
 #themeBtn{background:#ffffff20;color:white;padding:7px 12px;border-radius:20px;font-size:12px}
+
+html.name-gate-open{overflow:hidden}
+html.name-known #nameGate{display:none}
+#nameGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#102c26,#1c5945)}
+#nameGate .gate-card{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:22px;padding:28px 22px;box-shadow:0 18px 50px #00000040;text-align:center}
+#nameGate .gate-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--green);background:var(--pale);padding:6px 12px;border-radius:20px}
+#nameGate h2{margin:14px 0 6px;font-size:24px}
+#nameGate p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+#nameGate form{margin-top:18px;text-align:right}
+#nameGate label{font-size:13px;font-weight:700}
+#nameGate input{margin-top:7px;text-align:center;font-size:17px}
+#nameGate button{width:100%;margin-top:14px;padding:15px;font-size:16px}
+#nameGate .gate-note{margin-top:14px;font-size:12px}
+#nameGate .gate-error{margin-top:10px;color:var(--red);font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
+<div id="nameGate" role="dialog" aria-modal="true" aria-labelledby="nameGateTitle">
+  <div class="gate-card">
+    <span class="gate-badge">مرافق عمدة الأحكام</span>
+    <h2 id="nameGateTitle">أهلاً بك</h2>
+    <p>قبل ما تدخل، اكتب اسمك عشان نعرف من يستخدم التطبيق.</p>
+    <form id="nameGateForm" novalidate>
+      <label for="nameGateInput">الاسم</label>
+      <input id="nameGateInput" type="text" autocomplete="name" placeholder="مثال: محمد عبدالله" maxlength="60">
+      <p class="gate-error" id="nameGateError" hidden></p>
+      <button type="submit">دخول التطبيق</button>
+    </form>
+    <p class="gate-note">تنبيه: سيُسجَّل اسمك ووقت دخولك عند إدارة التطبيق، ويُحفظ اسمك على جهازك حتى لا يُطلب منك كل مرة.</p>
+  </div>
+</div>
+<noscript><style>#nameGate{display:none}</style></noscript>
 <header><div class="top"><strong>📚 مرافق عمدة الأحكام</strong><span class="tag">خطة الإتقان</span><button id="themeBtn" onclick="toggleTheme()">🌙 الوضع الداكن</button></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
 <main>
 <div id="home" class="page active">
@@ -180,4 +210,4 @@ async function toggleNotifications(){let st=notifState();if(st.enabled){st.enabl
 function scheduleReminder(){clearTimeout(notifTimer);let st=notifState();if(!st.enabled)return;let wait=Math.max(0,(st.last+2*60*60*1000)-Date.now());notifTimer=setTimeout(()=>sendReminder(false),wait)}
 async function sendReminder(test){if(!('Notification'in window)||Notification.permission!=='granted'){if(test)alert('فعّل التنبيهات أولاً واسمح بالإشعارات.');return}let c=Number(document.getElementById('cycle')?.value||1),x=counts(c),body='سجّل ما حفظته اليوم من عمدة الأحكام. أنجزت '+x.done+' من 414 حديثاً في الدورة '+c+'، والمتبقي '+x.remain+'.';let opts={body,icon:'./manifest.webmanifest',tag:'umdat-reminder',renotify:true};try{let reg=await navigator.serviceWorker.ready;await reg.showNotification('مرافق عمدة الأحكام',opts)}catch{new Notification('مرافق عمدة الأحكام',opts)}if(!test){let st=notifState();st.last=Date.now();saveNotif(st);scheduleReminder()}}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();updateNotifUI();scheduleReminder();
-</script><script src="tasmee.js"></script></body></html>
+</script><script src="tasmee.js"></script><script src="name-gate.js"></script></body></html>
