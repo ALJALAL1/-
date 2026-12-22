@@ -5,16 +5,21 @@
 create extension if not exists pgcrypto;
 
 -- التحقق من شكل حالات الأحاديث: مفاتيح 1..414 وقيم done/weak فقط.
--- ملاحظة إصلاح (2026-12-22): اسم المعامل كان value فيتعارض مع عمود jsonb_each
--- المسمى value أيضًا، فتقع الدالة في الاستثناء وترجع false لكل الحالات،
--- فيُرفض كل حفظ للتقدم بقيد user_progress_states_valid. أعد تشغيل هذا
--- الملف في SQL Editor لتحديث الدالة؛ بقية الملف آمنة لإعادة التشغيل.
-create or replace function public.umdat_valid_states(p_states jsonb)
+-- ملاحظة إصلاح (2026-12-22): النسخة الأولى سمّت المعامل value فتعارض مع عمود
+-- jsonb_each المسمى value أيضًا، فكانت الدالة تقع في الاستثناء وترجع false
+-- لكل الحالات، فيُرفض كل حفظ للتقدم بقيد user_progress_states_valid.
+-- الصيغة القابلة لإعادة التشغيل: CREATE OR REPLACE يرفض تغيير اسم معامل
+-- موجود (من value إلى p_states)، فيبقى اسم المعامل value كما هو، ويُستخدم
+-- اسم مستعار داخلي p_states مع أعمدة k/v لتفادي التعارض. هذه هي الصيغة
+-- المطبقة فعليًا في Supabase؛ أعد تشغيل هذا الملف في SQL Editor عند الحاجة،
+-- وبقيته آمنة لإعادة التشغيل.
+create or replace function public.umdat_valid_states(value jsonb)
 returns boolean
 language plpgsql
 immutable
 as $$
 declare
+  p_states alias for value;
   item record;
 begin
   if p_states is null or jsonb_typeof(p_states) <> 'object' then
