@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="عمدة الأحكام">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <title>مرافق عمدة الأحكام</title>
 <meta name="description" content="موقع يساعدك على حفظ متن عمدة الأحكام ومتابعة تقدمك: ٤١٤ حديثًا مشكّلة، وتسميع غيبًا بالميكروفون مع تصحيح كلمةً كلمة.">
 <meta property="og:type" content="website">
@@ -22,10 +24,10 @@
 function toggleTheme(){var d=document.documentElement;var t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);try{localStorage.setItem('umdat_theme',t);}catch(e){}var b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'الوضع الفاتح':'الوضع الداكن';}
 document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themeBtn');if(b&&document.documentElement.getAttribute('data-theme')==='dark')b.textContent='الوضع الفاتح';});
 </script>
-<script>try{var n=(localStorage.getItem('umdat_visitor_name')||'').trim();if(/^[\u0600-\u06FF]+( [\u0600-\u06FF]+)+$/.test(n))document.documentElement.classList.add('name-known');}catch(e){}</script>
+<script>try{if(localStorage.getItem('umdat_auth_session_v1'))document.documentElement.classList.add('auth-known');}catch(e){}</script>
 <style>
 :root{--bg:#F3EDE2;--card:#FFFCF4;--ink:#10291F;--muted:#4E5F55;--green:#14532D;--pale:#E7DFC9;--line:#DDD2B8;--gold:#B08A3C;--red:#A63D3D}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,Tahoma,Arial,sans-serif}
 header{background:linear-gradient(135deg,#10291F,#1D4534);color:#F3EDE2;border-bottom:3px solid #B08A3C;padding:calc(22px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 25px 25px}
 .top{display:flex;justify-content:space-between;align-items:center}.tag{font-size:12px;background:#ffffff20;padding:7px 10px;border-radius:20px}
 h1{font-size:25px;margin:20px 0 5px}header p{margin:0;color:#E7DFC9;font-size:13px}
@@ -53,7 +55,7 @@ label{font-size:13px;font-weight:700;display:block;margin-top:12px}
 @media(min-width:560px){.list{grid-template-columns:repeat(8,1fr)}}
 
 /* قسم التسميع */
-.ts-matn{font-size:21px;line-height:2.3;padding:14px;background:#FFFCF4;border:1px solid var(--line);border-radius:14px;margin-top:12px;transition:filter .25s}
+.ts-matn{font-family:Amiri,serif;font-size:21px;line-height:2.3;padding:14px;background:#FFFCF4;border:1px solid var(--line);border-radius:14px;margin-top:12px;transition:filter .25s}
 .ts-blur{filter:blur(9px);user-select:none;-webkit-user-select:none}
 .ts-ok{color:var(--green);font-weight:700}
 .ts-miss{color:var(--red);text-decoration:underline dotted 2px;text-underline-offset:6px}
@@ -90,8 +92,9 @@ h2.section-title{font-size:16px}
 #appStatus{bottom:calc(152px + env(safe-area-inset-bottom))}
 :focus-visible{outline:3px solid #B08A3C;outline-offset:2px}
 
-html.name-gate-open{overflow:hidden}
-html.name-known #nameGate{display:none}
+html.auth-gate-open{overflow:hidden}
+html.auth-known #nameGate{display:none}
+#nameGate[hidden]{display:none!important}
 #nameGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#102c26,#1c5945)}
 #nameGate .gate-card{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:22px;padding:28px 22px;box-shadow:0 18px 50px #00000040;text-align:center}
 #nameGate .gate-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--green);background:var(--pale);padding:6px 12px;border-radius:20px}
@@ -99,7 +102,19 @@ html.name-known #nameGate{display:none}
 #nameGate p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
 #nameGate form{margin-top:18px;text-align:right}
 #nameGate label{font-size:13px;font-weight:700}
-#nameGate input{margin-top:7px;text-align:center;font-size:17px}
+#nameGate input{margin-top:7px;text-align:right;font-size:16px}
+#nameGate input[type=email],#nameGate input[type=password]{direction:ltr;text-align:left}
+#nameGate .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+#nameGate .auth-tabs button{margin:0;padding:11px;background:var(--pale);color:var(--ink);border:1px solid var(--line)}
+#nameGate .auth-tabs button.active{background:var(--green);color:#fff}
+#nameGate .link-btn{background:transparent;color:var(--green);padding:8px;margin-top:4px;font-size:14px}
+#nameGate .gate-success{margin-top:10px;color:var(--green);font-size:13px;font-weight:700;line-height:1.7}
+.greeting{margin-top:14px;font-size:17px;font-weight:700;color:#F3EDE2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sync-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.coming-grid{display:grid;gap:12px;margin-top:14px}.coming-card{border:1px dashed var(--gold);border-radius:17px;padding:20px 16px;background:var(--card);text-align:center}
+.coming-card h3{margin:0 0 8px;font-size:18px}.coming-card p{margin:0;color:var(--muted);line-height:1.9;font-size:14px}
+.coming-badge{display:inline-block;background:var(--pale);color:var(--green);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;margin-bottom:12px}
+@media(max-width:430px){.tabs button{font-size:11px;padding:8px 2px}}
 #nameGate button{width:100%;margin-top:14px;padding:15px;font-size:16px}
 #nameGate .gate-note{margin-top:14px;font-size:12px}
 #nameGate .gate-error{margin-top:10px;color:var(--red);font-size:13px;font-weight:700}
@@ -109,34 +124,50 @@ html.name-known #nameGate{display:none}
 <div id="nameGate" role="dialog" aria-modal="true" aria-labelledby="nameGateTitle">
   <div class="gate-card">
     <span class="gate-badge">مرافق عمدة الأحكام</span>
-    <h2 id="nameGateTitle">أهلاً بك</h2>
-    <p>قبل ما تدخل، اكتب اسمك عشان نعرف من يستخدم التطبيق.</p>
-    <form id="nameGateForm" novalidate>
-      <label for="nameGateInput">الاسم</label>
-      <input id="nameGateInput" type="text" autocomplete="name" placeholder="مثال: محمد عبدالله" maxlength="60">
-      <p class="gate-error" id="nameGateError" hidden></p>
-      <button type="submit">دخول التطبيق</button>
+    <h2 id="nameGateTitle">حساب الطالب</h2>
+    <p>سجّل دخولك عشان يرجع لك تقدمك من أي جهاز.</p>
+    <div class="auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب">
+      <button type="button" id="authTabLogin" class="active">تسجيل الدخول</button>
+      <button type="button" id="authTabSignup">حساب جديد</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div id="authNameWrap" hidden>
+        <label for="authName">الاسم</label>
+        <input id="authName" type="text" autocomplete="name" placeholder="مثال: محمد عبدالله" maxlength="60">
+      </div>
+      <label for="authEmail">الإيميل</label>
+      <input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" maxlength="254">
+      <label for="authPassword">كلمة المرور</label>
+      <input id="authPassword" type="password" autocomplete="current-password" placeholder="٦ أحرف على الأقل" minlength="6">
+      <p class="gate-error" id="authError" role="alert" hidden></p>
+      <p class="gate-success" id="authSuccess" role="status" hidden></p>
+      <button type="submit" id="authSubmit">دخول التطبيق</button>
+      <button type="button" class="link-btn" id="authForgot">نسيت كلمة المرور؟</button>
     </form>
-    <p class="gate-note">تنبيه: سيُسجَّل اسمك ووقت دخولك عند إدارة التطبيق، ويُحفظ اسمك على جهازك حتى لا يُطلب منك كل مرة.</p>
+    <form id="authResetForm" hidden novalidate>
+      <label for="authNewPassword">كلمة المرور الجديدة</label>
+      <input id="authNewPassword" type="password" autocomplete="new-password" placeholder="٦ أحرف على الأقل" minlength="6">
+      <p class="gate-error" id="authResetError" role="alert" hidden></p>
+      <button type="submit">حفظ كلمة المرور والدخول</button>
+    </form>
+    <p class="gate-note">كلمة المرور يديرها Supabase Auth مشفرة، ولا تُحفظ في التطبيق. بعد الدخول يُسجَّل اسمك ووقت دخولك عند إدارة التطبيق.</p>
   </div>
 </div>
 <noscript><style>#nameGate{display:none}</style></noscript>
-<header><div class="top"><strong>مرافق عمدة الأحكام</strong><span class="tag">خطة الإتقان</span><button id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
+<header><div class="top"><strong>مرافق عمدة الأحكام</strong><span class="tag">متابعة الحفظ</span><button id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button></div><div class="greeting" id="userGreeting" hidden></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ ومراجعة وتسميع، وتقدمك محفوظ في حسابك.</p></header>
 <main>
 <div id="home" class="page active">
  <div class="grid">
-  <div class="card"><div class="kicker">الأحاديث المتقنة في الدورة الحالية</div><div class="big green" id="doneCount">0 / 414</div></div>
+  <div class="card"><div class="kicker">الأحاديث المتقنة</div><div class="big green" id="doneCount">0 / 414</div></div>
   <div class="card"><div class="kicker">المتبقي</div><div class="big" id="remainCount">414</div></div>
  </div>
  <section class="card">
-  <h2 class="section-title">تقدم الدورات <span class="pill" id="overall">0%</span></h2>
-  <div class="phase"><div class="phase-head"><b>الدورة الأولى · الحفظ من الصفر</b><span id="p1txt">0/414</span></div><div class="track"><div class="fill" id="p1"></div></div></div>
-  <div class="phase"><div class="phase-head"><b>الدورة الثانية · إعادة الحفظ</b><span id="p2txt">0/414</span></div><div class="track"><div class="fill" id="p2"></div></div></div>
-  <div class="phase"><div class="phase-head"><b>الدورة الثالثة · مراجعة الرسوخ</b><span id="p3txt">0/414</span></div><div class="track"><div class="fill" id="p3"></div></div></div>
+  <h2 class="section-title">تقدم الحفظ <span class="pill" id="overall">0%</span></h2>
+  <div class="phase"><div class="phase-head"><b>أحاديث عمدة الأحكام</b><span id="progressTxt">0/414</span></div><div class="track"><div class="fill" id="progressFill"></div></div></div>
+  <div class="sync-row"><span class="sub" id="syncStatus">سجّل دخولك لحفظ تقدمك في حسابك.</span><button type="button" class="secondary" id="syncRetry" hidden>إعادة محاولة الحفظ</button></div>
  </section>
  <section><h2 class="section-title">مساعدك الذكي <span class="pill">متابعة تلقائية</span></h2><div class="assistant" id="coach">ابدأ بتسجيل إنجازك اليوم. سأحسب لك المتبقي وأعرض ما يحتاج إلى مراجعة.</div></section>
  <section class="card"><h2 class="section-title">إنجاز اليوم</h2>
-  <label for="cycle">الدورة</label><select id="cycle"><option value="1">الأولى · الحفظ من الصفر</option><option value="2">الثانية · إعادة الحفظ</option><option value="3">الثالثة · مراجعة الرسوخ</option></select>
   <label for="nums">أرقام الأحاديث التي أتقنتها اليوم (مثال: 1-8 أو 1,2,3)</label><input id="nums" inputmode="numeric" autocomplete="off" placeholder="اكتب أرقام الأحاديث">
   <label for="weak">أحاديث تحتاج إلى مراجعة</label><input id="weak" inputmode="numeric" autocomplete="off" placeholder="مثال: 4, 7, 12">
   <label for="memo">ملاحظات التسميع</label><textarea id="memo" rows="2" placeholder="مواضع الخطأ أو توجيه الشيخ..."></textarea>
@@ -145,17 +176,42 @@ html.name-known #nameGate{display:none}
  <section class="card"><h2 class="section-title">ملخص اليوم</h2><div class="sub" id="todaySummary">لم تسجل إنجازًا بعد.</div></section>
 </div>
 <div id="hadiths" class="page">
- <section class="card"><h2 class="section-title">متابعة الأحاديث</h2><p class="note">اختر الدورة، ثم اضغط على رقم الحديث لتغيير حالته: غير محفوظ ← متقن ← يحتاج مراجعة. هذه اللوحة لتسجيل التقدم، ولقراءة المتن مشكّلًا والتسميع غيبًا مع التصحيح انتقل إلى تبويب «التسميع».</p>
- <label for="browseCycle">الدورة</label><select id="browseCycle" onchange="renderHadiths()"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="3">الدورة الثالثة</option></select>
+ <section class="card"><h2 class="section-title">متابعة الأحاديث</h2><p class="note">اضغط على رقم الحديث لتغيير حالته: غير محفوظ ← متقن ← يحتاج مراجعة. هذه اللوحة لتسجيل التقدم، ولقراءة المتن مشكّلًا والتسميع غيبًا مع التصحيح انتقل إلى تبويب «التسميع».</p>
  <div class="row" style="margin-top:12px"><span class="pill">✓ متقن</span><span class="pill">! يحتاج مراجعة</span><span class="pill">بلا رمز: لم ينجز</span></div>
  <div class="list" id="hadithList"></div></section>
 </div>
+<div id="coming" class="page">
+ <section class="card">
+  <h2 class="section-title">متون علمية قادمة قريبًا</h2>
+  <p class="note">سنضيف بعض المتون العلمية لاحقًا داخل التطبيق، عشان تتابع حفظها ومراجعتها بنفس الطريقة السهلة.</p>
+  <div class="coming-grid">
+   <article class="coming-card"><span class="coming-badge">قريبًا بإذن الله</span><h3>متون جديدة للمتابعة والحفظ</h3><p>نجهّز إضافة متون علمية أخرى، وبتظهر هنا أول ما تصير جاهزة. إلى ذلك الحين، كمّل تقدمك في عمدة الأحكام من حسابك.</p></article>
+  </div>
+ </section>
+</div>
 <div id="history" class="page">
  <section class="card"><h2 class="section-title">سجل الإنجاز</h2><div id="historyList" class="note">لا توجد سجلات بعد.</div></section>
+ <section class="card"><h2 class="section-title">حسابي</h2>
+ <p class="note" id="accountInfo">جارٍ التحقق من تسجيل الدخول…</p>
+ <p class="note" id="accountSyncStatus">تقدمك يُحفظ محليًا، ويُزامَن مع حسابك بعد الدخول.</p>
+ <div class="actions"><button class="secondary" id="accountRetry" hidden>إعادة محاولة المزامنة</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></div>
+ </section>
+ <section class="card"><h2 class="section-title">المقترحات والشكاوى</h2>
+ <p class="note">عندك اقتراح يطوّر التطبيق، أو شكوى، أو ملاحظة؟ اكتبها هنا وبتصل إدارة التطبيق باسمك.</p>
+ <form id="feedbackForm" novalidate>
+  <label for="feedbackKind">نوع الرسالة</label>
+  <select id="feedbackKind"><option value="اقتراح">اقتراح</option><option value="شكوى">شكوى</option><option value="ملاحظة">ملاحظة</option></select>
+  <label for="feedbackMessage">رسالتك</label>
+  <textarea id="feedbackMessage" rows="4" maxlength="1000" placeholder="اكتب مقترحك أو شكواك بوضوح…"></textarea>
+  <p class="note">الحد الأقصى ١٠٠٠ حرف.</p>
+  <p class="note" id="feedbackStatus" role="status" aria-live="polite"></p>
+  <button type="submit" id="feedbackSubmit" style="width:100%">إرسال</button>
+ </form>
+ </section>
  <section class="card"><h2 class="section-title">إعدادات الخطة</h2>
  <label for="deadline">موعد الهدف</label><input id="deadline" type="text" value="5 شوال" />
  <label for="target">الهدف اليومي التقريبي</label><input id="target" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" value="11"/>
- <p class="note">يُحفظ تقدمك على هذا الجهاز فقط. نزّل نسخة احتياطية بين فترة وأخرى واحتفظ بها في ملفاتك، حتى تستعيد سجلك لو مسحت بيانات المتصفح أو غيّرت جوالك.</p>
+ <p class="note">يُحفظ تقدمك في حسابك ويرجع لك من أي جهاز، وتبقى نسخة على هذا الجهاز للعمل دون اتصال. نزّل نسخة احتياطية بين فترة وأخرى زيادة أمان.</p>
  <div class="actions"><button class="secondary" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('importFile').click()">استعادة نسخة احتياطية</button></div>
  <input type="file" id="importFile" accept="application/json,.json" onchange="importData(event)" style="display:none"/>
  <div class="field-label">تنبيهات الحفظ</div>
@@ -190,46 +246,64 @@ html.name-known #nameGate{display:none}
  </section>
 </div>
 </main>
-<nav class="tabs" aria-label="أقسام الموقع"><button class="active" aria-current="page" onclick="showPage('home',this)">الرئيسية</button><button onclick="showPage('hadiths',this)">الأحاديث</button><button onclick="showPage('tasmee',this)">التسميع</button><button onclick="showPage('history',this)">السجل والإعدادات</button></nav>
+<nav class="tabs" aria-label="أقسام الموقع"><button class="active" aria-current="page" onclick="showPage('home',this)">الرئيسية</button><button onclick="showPage('hadiths',this)">الأحاديث</button><button onclick="showPage('tasmee',this)">التسميع</button><button onclick="showPage('coming',this)">متون قادمة</button><button onclick="showPage('history',this)">السجل والإعدادات</button></nav>
 <div class="toast" id="undoToast"><span id="undoText" role="status" aria-live="polite"></span><button id="undoBtn" type="button">تراجع</button></div>
 <div class="toast" id="appStatus" role="status" aria-live="polite"></div>
 <script>
 const KEY='umdat_hifz_v1',CORRUPT_KEY=KEY+'_corrupt_backup';
-function defaultData(){return{states:[{},{},{}],logs:[],deadline:'5 شوال',target:11}}
+function defaultData(){return{version:2,states:{},logs:[],deadline:'5 شوال',target:11,updatedAt:0}}
 function normalizeDigits(str){return String(str==null?'':str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
 function isPlainObject(v){return !!v&&typeof v==='object'&&!Array.isArray(v)}
-/* تطبيع آمن متوافق خلفيًا مع الشكل الحالي {states:[{},{},{}],logs,deadline,target}:
-   يقبل الشكل القديم كما هو، ويحذف أي قيم/مفاتيح غير صالحة دون أن ينهار. */
+/* ترحيل آمن: الشكل القديم states:[{},{},{}] يُدمج في تقدم واحد.
+   «متقن» في أي دورة يبقى متقنًا، و«يحتاج مراجعة» يبقى إن لم يوجد متقن. */
+function cleanStatesObject(st,out){
+  if(!isPlainObject(st))return;
+  for(let k of Object.keys(st)){
+    let n=Number(normalizeDigits(k));
+    if(Number.isInteger(n)&&n>=1&&n<=414&&(st[k]==='done'||st[k]==='weak')){
+      if(st[k]==='done'||out[n]!=='done')out[n]=st[k];
+    }
+  }
+}
 function normalizeData(d){
   let out=defaultData();
   if(!isPlainObject(d))return out;
-  if(Array.isArray(d.states)){
-    for(let c=0;c<3;c++){
-      let st=isPlainObject(d.states[c])?d.states[c]:{};
-      for(let k of Object.keys(st)){
-        let n=Number(normalizeDigits(k));
-        if(Number.isInteger(n)&&n>=1&&n<=414&&(st[k]==='done'||st[k]==='weak'))out.states[c][n]=st[k];
-      }
-    }
-  }
+  if(Array.isArray(d.states))d.states.forEach(st=>cleanStatesObject(st,out.states));
+  else cleanStatesObject(d.states,out.states);
   if(Array.isArray(d.logs)){
     out.logs=d.logs.filter(isPlainObject).map(l=>({
       date:typeof l.date==='string'?l.date:'',
-      summary:typeof l.summary==='string'?l.summary:'',
-      cycle:[1,2,3].includes(Number(l.cycle))?Number(l.cycle):1,
+      summary:(typeof l.summary==='string'?l.summary:'').replace(/^الدورة\s*[123١٢٣]\s*:\s*/,''),
       nums:Array.isArray(l.nums)?l.nums.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=414):[],
       weak:Array.isArray(l.weak)?l.weak.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=414):[]
-    })).filter(l=>l.summary||l.date);
+    })).filter(l=>l.summary||l.date).slice(-1000);
   }
-  if(typeof d.deadline==='string'&&d.deadline.trim())out.deadline=d.deadline;
+  if(typeof d.deadline==='string'&&d.deadline.trim())out.deadline=d.deadline.slice(0,80);
   let t=Number(normalizeDigits(d.target));
   if(Number.isFinite(t)&&t>=1)out.target=Math.min(50,Math.round(t));
+  let u=Number(d.updatedAt);if(Number.isFinite(u)&&u>0)out.updatedAt=u;
   return out;
 }
-/* تحقق صارم للاستيراد: أي خلل يرفض الملف كاملًا دون المساس بالتقدم الحالي */
+function mergeProgress(a,b){
+  let left=normalizeData(a),right=normalizeData(b),out=defaultData();
+  cleanStatesObject(left.states,out.states);cleanStatesObject(right.states,out.states);
+  let seen=new Set();
+  [...left.logs,...right.logs].forEach(l=>{
+    let key=JSON.stringify([l.date,l.summary,l.nums,l.weak]);
+    if(!seen.has(key)){seen.add(key);out.logs.push(l)}
+  });
+  out.logs=out.logs.slice(-1000);
+  let newer=right.updatedAt>=left.updatedAt?right:left;
+  out.deadline=newer.deadline;out.target=newer.target;
+  out.updatedAt=Math.max(left.updatedAt,right.updatedAt);
+  return out;
+}
+/* تحقق صارم للاستيراد: يقبل النسخة القديمة ذات الدورات والجديدة، وأي خلل يرفض الملف كاملًا */
 function isValidBackup(d){
-  if(!isPlainObject(d)||!Array.isArray(d.states)||d.states.length!==3||!Array.isArray(d.logs))return false;
-  for(let st of d.states){
+  if(!isPlainObject(d)||!Array.isArray(d.logs))return false;
+  let groups=Array.isArray(d.states)?d.states:[d.states];
+  if(Array.isArray(d.states)&&d.states.length!==3)return false;
+  for(let st of groups){
     if(!isPlainObject(st))return false;
     for(let k of Object.keys(st)){
       let n=Number(k);
@@ -248,7 +322,7 @@ function loadData(){
   if(raw===null||raw==='')return defaultData();
   try{
     let parsed=JSON.parse(raw);
-    if(!isPlainObject(parsed)||!Array.isArray(parsed.states))throw new Error('bad shape');
+    if(!isPlainObject(parsed)||!(Array.isArray(parsed.states)||isPlainObject(parsed.states)))throw new Error('bad shape');
     return normalizeData(parsed);
   }catch(e){
     /* النص التالف يُحفظ في مفتاح منفصل قبل أي كتابة فوقه، حتى لا يضيع */
@@ -264,17 +338,32 @@ function announce(msg){
   el.textContent=msg;el.classList.add('show');
   clearTimeout(statusTimer);statusTimer=setTimeout(()=>el.classList.remove('show'),6000);
 }
-function persist(){
+let suppressSyncEvent=false;
+function persist(options){
+  let opts=options||{};
+  if(!opts.keepTimestamp)data.updatedAt=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(data))}
   catch(e){announce('تنبيه: تعذّر حفظ تقدمك على هذا الجهاز (قد تكون المساحة ممتلئة أو التصفح خاصًا). نزّل نسخة احتياطية من السجل والإعدادات حتى لا يضيع تقدمك.');render();return false}
-  render();return true;
+  render();
+  if(!suppressSyncEvent&&!opts.silentSync)window.dispatchEvent(new CustomEvent('umdat:progress-changed'));
+  return true;
 }
+function applyProgress(next,options){
+  data=normalizeData(next);
+  suppressSyncEvent=true;
+  let ok=persist(Object.assign({keepTimestamp:true,silentSync:true},options||{}));
+  suppressSyncEvent=false;
+  if(document.getElementById('hadiths').classList.contains('active'))renderHadiths();
+  if(document.getElementById('history').classList.contains('active'))renderHistory();
+  return ok;
+}
+window.UmdatProgress={getData:()=>JSON.parse(JSON.stringify(data)),normalizeData,mergeProgress,applyProgress};
 /* مزامنة بين التبويبات: أي حفظ في تبويب آخر ينعكس هنا فورًا */
 window.addEventListener('storage',e=>{
   if(e.key!==KEY||!e.newValue)return;
   try{
     let parsed=JSON.parse(e.newValue);
-    if(!isPlainObject(parsed)||!Array.isArray(parsed.states))return;
+    if(!isPlainObject(parsed)||!(Array.isArray(parsed.states)||isPlainObject(parsed.states)))return;
     data=normalizeData(parsed);
     render();
     if(document.getElementById('hadiths').classList.contains('active'))renderHadiths();
@@ -290,16 +379,15 @@ function showPage(id,btn){
   if(id==='hadiths')renderHadiths();
   if(id==='history')renderHistory();
 }
-function counts(c){let s=data.states[c-1],done=0,weak=0;for(let i=1;i<=414;i++){if(s[i]==='done')done++;if(s[i]==='weak')weak++}return{done,weak,remain:414-done}}
+function counts(){let s=data.states,done=0,weak=0;for(let i=1;i<=414;i++){if(s[i]==='done')done++;if(s[i]==='weak')weak++}return{done,weak,remain:414-done}}
 function render(){
-  let c=Number(document.getElementById('cycle')?.value||1),x=counts(c);
+  let x=counts();
   document.getElementById('doneCount').textContent=x.done+' / 414';
   document.getElementById('remainCount').textContent=x.remain;
-  let total=0;
-  for(let i=1;i<=3;i++){let n=counts(i).done;document.getElementById('p'+i).style.width=(n/414*100)+'%';document.getElementById('p'+i+'txt').textContent=n+'/414';total+=n}
-  document.getElementById('overall').textContent=Math.round(total/1242*100)+'%';
-  let weakTotal=data.states.reduce((a,s)=>a+Object.values(s).filter(v=>v==='weak').length,0);
-  document.getElementById('coach').textContent=x.done===0?'ابدأ اليوم بحفظ أول مجموعة. بعد تسجيل الأحاديث المتقنة سأحسب لك ما تبقى.':`أحسنت، أتقنت ${x.done} حديثًا في هذه الدورة، والمتبقي ${x.remain}. لديك ${x.weak} حديثًا معلّمًا للمراجعة. إجمالي الأحاديث التي تحتاج مراجعة في الدورات الثلاث: ${weakTotal}.`;
+  document.getElementById('progressFill').style.width=(x.done/414*100)+'%';
+  document.getElementById('progressTxt').textContent=x.done+'/414';
+  document.getElementById('overall').textContent=Math.round(x.done/414*100)+'%';
+  document.getElementById('coach').textContent=x.done===0?'ابدأ اليوم بحفظ أول مجموعة. بعد تسجيل الأحاديث المتقنة سأحسب لك ما تبقى.':`أحسنت، أتقنت ${x.done} حديثًا، والمتبقي ${x.remain}. لديك ${x.weak} حديثًا معلّمًا للمراجعة.`;
   document.getElementById('todaySummary').textContent=data.logs.length?data.logs[data.logs.length-1].summary:'لم تسجل إنجازًا بعد.';
 }
 function parseNums(str){
@@ -311,13 +399,13 @@ function parseNums(str){
   return[...new Set(out)];
 }
 function saveDay(){
-  let c=Number(document.getElementById('cycle').value),nums=parseNums(document.getElementById('nums').value),weak=parseNums(document.getElementById('weak').value);
+  let nums=parseNums(document.getElementById('nums').value),weak=parseNums(document.getElementById('weak').value);
   if(!nums.length&&!weak.length){announce('أدخل أرقام الأحاديث أولًا.');return}
-  nums.forEach(n=>data.states[c-1][n]='done');weak.forEach(n=>data.states[c-1][n]='weak');
-  let memo=document.getElementById('memo').value;
-  let summary=`الدورة ${c}: تم تسجيل ${nums.length} حديثًا، و${weak.length} حديثًا للمراجعة. ${memo}`;
-  data.logs.push({date:new Date().toLocaleDateString('ar-SA'),summary,cycle:c,nums,weak});
-  if(persist())announce('تم حفظ إنجازك على هذا الجهاز.');
+  nums.forEach(n=>data.states[n]='done');weak.forEach(n=>data.states[n]='weak');
+  let memo=document.getElementById('memo').value.trim();
+  let summary=`تم تسجيل ${nums.length} حديثًا متقنًا، و${weak.length} حديثًا للمراجعة.${memo?' '+memo:''}`;
+  data.logs.push({date:new Date().toLocaleDateString('ar-SA'),summary,nums,weak});
+  if(persist())announce('تم حفظ إنجازك، وسيُزامَن مع حسابك.');
   clearForm();
 }
 function clearForm(){['nums','weak','memo'].forEach(id=>document.getElementById(id).value='')}
@@ -334,12 +422,12 @@ function hideUndo(refocus){
   clearTimeout(undoTimer);
   if(refocus&&undoInfo){
     let b=document.querySelector('#hadithList .hnum[data-n="'+undoInfo.n+'"]');
-    if(b&&Number(document.getElementById('browseCycle').value)===undoInfo.cycle)b.focus();
+    if(b)b.focus();
   }
   undoInfo=null;
 }
-function showUndo(cycle,n,prev,next){
-  undoInfo={cycle,n,prev};
+function showUndo(n,prev,next){
+  undoInfo={n,prev};
   document.getElementById('undoText').textContent='الحديث '+n+': أصبح «'+(STATE_LABEL[next]||'غير محفوظ')+'».';
   document.getElementById('undoToast').classList.add('show');
   clearTimeout(undoTimer);
@@ -347,18 +435,16 @@ function showUndo(cycle,n,prev,next){
 }
 document.getElementById('undoBtn').addEventListener('click',()=>{
   if(!undoInfo)return;
-  let{cycle,n,prev}=undoInfo;
-  if(prev===undefined)delete data.states[cycle-1][n];else data.states[cycle-1][n]=prev;
+  let{n,prev}=undoInfo;
+  if(prev===undefined)delete data.states[n];else data.states[n]=prev;
   persist();
-  if(Number(document.getElementById('browseCycle').value)===cycle){
-    let b=document.querySelector('#hadithList .hnum[data-n="'+n+'"]');
-    if(b)paintHadithButton(b,n,prev);
-  }
+  let b=document.querySelector('#hadithList .hnum[data-n="'+n+'"]');
+  if(b)paintHadithButton(b,n,prev);
   hideUndo(true);
   announce('تم التراجع: الحديث '+n+' عاد إلى «'+(STATE_LABEL[prev]||'غير محفوظ')+'».');
 });
 function renderHadiths(){
-  let c=Number(document.getElementById('browseCycle').value),s=data.states[c-1],el=document.getElementById('hadithList');
+  let s=data.states,el=document.getElementById('hadithList');
   el.innerHTML='';
   let frag=document.createDocumentFragment();
   for(let i=1;i<=414;i++){
@@ -366,12 +452,12 @@ function renderHadiths(){
     b.type='button';b.dataset.n=i;
     paintHadithButton(b,i,s[i]);
     b.onclick=()=>{
-      let prev=data.states[c-1][i];
+      let prev=data.states[i];
       let next=prev==='done'?'weak':prev==='weak'?undefined:'done';
-      if(next===undefined)delete data.states[c-1][i];else data.states[c-1][i]=next;
+      if(next===undefined)delete data.states[i];else data.states[i]=next;
       persist();
       paintHadithButton(b,i,next);
-      showUndo(c,i,prev,next);
+      showUndo(i,prev,next);
     };
     frag.appendChild(b);
   }
@@ -412,7 +498,7 @@ function importData(e){
     let d;
     try{d=JSON.parse(r.result)}catch(_){announce('الملف غير صالح، فلم نغيّر تقدمك الحالي. اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.');return}
     if(!isValidBackup(d)){announce('الملف غير صالح، فلم نغيّر تقدمك الحالي. اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.');return}
-    if(!confirm('استعادة النسخة ستحل محل تقدمك الحالي على هذا الجهاز. هل أنت متأكد؟'))return;
+    if(!confirm('استعادة النسخة ستحل محل تقدمك الحالي على هذا الجهاز وفي حسابك بعد المزامنة. هل أنت متأكد؟'))return;
     data=normalizeData(d);
     if(persist())announce('تمت استعادة النسخة الاحتياطية بنجاح.');
     renderHistory();
@@ -420,7 +506,7 @@ function importData(e){
   r.onerror=()=>announce('تعذّرت قراءة الملف، فلم نغيّر تقدمك الحالي.');
   r.readAsText(f);
 }
-function resetData(){if(confirm('هل أنت متأكد من مسح جميع بيانات الحفظ؟')){data=defaultData();persist();renderHistory();announce('تم مسح جميع بيانات الحفظ.')}} 
+function resetData(){if(confirm('هل أنت متأكد من مسح جميع بيانات الحفظ على هذا الجهاز وفي حسابك؟')){data=defaultData();persist();renderHistory();announce('تم مسح جميع بيانات الحفظ.')}}
 const NOTIF_KEY='umdat_notif_v1';let notifTimer=null;
 function notifState(){try{let st=JSON.parse(localStorage.getItem(NOTIF_KEY)||'{"enabled":false,"last":0}');return{enabled:!!st.enabled,last:Number(st.last)||0}}catch{return{enabled:false,last:0}}}
 function saveNotif(st){try{localStorage.setItem(NOTIF_KEY,JSON.stringify(st))}catch(e){announce('تعذّر حفظ إعداد التنبيهات على هذا الجهاز.')}updateNotifUI()}
@@ -447,8 +533,8 @@ function scheduleReminder(){
 }
 async function sendReminder(test){
   if(!('Notification'in window)||Notification.permission!=='granted'){if(test)announce('فعّل التنبيهات أولاً واسمح بالإشعارات.');return}
-  let c=Number(document.getElementById('cycle')?.value||1),x=counts(c);
-  let body='سجّل ما حفظته اليوم من عمدة الأحكام. أنجزت '+x.done+' من 414 حديثاً في الدورة '+c+'، والمتبقي '+x.remain+'.';
+  let x=counts();
+  let body='سجّل ما حفظته اليوم من عمدة الأحكام. أنجزت '+x.done+' من 414 حديثاً، والمتبقي '+x.remain+'.';
   let opts={body,icon:'./icon.svg',badge:'./icon.svg',tag:'umdat-reminder',renotify:true};
   try{let reg=await navigator.serviceWorker.ready;await reg.showNotification('مرافق عمدة الأحكام',opts)}
   catch{new Notification('مرافق عمدة الأحكام',opts)}

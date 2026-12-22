@@ -1,0 +1,120 @@
+-- مرافق عمدة الأحكام: حسابات الطلاب، حفظ التقدم، والمقترحات والشكاوى
+-- شغّل هذا الملف مرة واحدة في Supabase SQL Editor داخل مشروع hamawiyya-quiz.
+-- آمن لإعادة التشغيل قدر الإمكان: لا يحذف الجداول أو البيانات الموجودة.
+
+create extension if not exists pgcrypto;
+
+-- التحقق من شكل حالات الأحاديث: مفاتيح 1..414 وقيم done/weak فقط.
+create or replace function public.umdat_valid_states(value jsonb)
+returns boolean
+language plpgsql
+immutable
+as $$
+declare
+  item record;
+begin
+  if value is null or jsonb_typeof(value) <> 'object' then
+    return false;
+  end if;
+  for item in select key, value as state from jsonb_each(value)
+  loop
+    if item.key !~ '^[0-9]+$'
+       or item.key::integer < 1
+       or item.key::integer > 414
+       or jsonb_typeof(item.state) <> 'string'
+       or (item.state #>> '{}') not in ('done', 'weak') then
+      return false;
+    end if;
+  end loop;
+  return true;
+exception when others then
+  return false;
+end;
+$$;
+
+create table if not exists public.user_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default '',
+  states jsonb not null default '{}'::jsonb,
+  logs jsonb not null default '[]'::jsonb,
+  deadline text not null default '5 شوال',
+  target integer not null default 11,
+  client_updated_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint user_progress_display_name_len check (char_length(display_name) <= 60),
+  constraint user_progress_states_valid check (public.umdat_valid_states(states)),
+  constraint user_progress_logs_array check (jsonb_typeof(logs) = 'array' and jsonb_array_length(logs) <= 1000),
+  constraint user_progress_deadline_len check (char_length(deadline) between 1 and 80),
+  constraint user_progress_target_range check (target between 1 and 50),
+  constraint user_progress_size check (pg_column_size(states) + pg_column_size(logs) <= 262144)
+);
+
+create table if not exists public.feedback (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  display_name text not null default '',
+  kind text not null,
+  message text not null,
+  created_at timestamptz not null default now(),
+  constraint feedback_display_name_len check (char_length(display_name) <= 60),
+  constraint feedback_kind_valid check (kind in ('اقتراح', 'شكوى', 'ملاحظة')),
+  constraint feedback_message_len check (char_length(btrim(message)) between 3 and 1000)
+);
+
+create index if not exists feedback_created_at_idx on public.feedback (created_at desc);
+create index if not exists feedback_user_id_idx on public.feedback (user_id, created_at desc);
+
+create or replace function public.umdat_touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists user_progress_touch_updated_at on public.user_progress;
+create trigger user_progress_touch_updated_at
+before update on public.user_progress
+for each row execute function public.umdat_touch_updated_at();
+
+alter table public.user_progress enable row level security;
+alter table public.feedback enable row level security;
+
+-- لا قراءة أو كتابة للزوار غير المسجلين من العميل.
+revoke all on public.user_progress from public, anon;
+revoke all on public.feedback from public, anon;
+grant select, insert, update on public.user_progress to authenticated;
+grant insert on public.feedback to authenticated;
+grant usage, select on sequence public.feedback_id_seq to authenticated;
+
+drop policy if exists "user_progress_select_own" on public.user_progress;
+create policy "user_progress_select_own"
+on public.user_progress for select
+to authenticated
+using (auth.uid() = user_id);
+
+drop policy if exists "user_progress_insert_own" on public.user_progress;
+create policy "user_progress_insert_own"
+on public.user_progress for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+drop policy if exists "user_progress_update_own" on public.user_progress;
+create policy "user_progress_update_own"
+on public.user_progress for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+-- الطالب يرسل رسالته بمعرّفه فقط، ولا توجد سياسة قراءة من العميل:
+-- قراءة المقترحات والشكاوى للإدارة من Supabase Table Editor فقط.
+drop policy if exists "feedback_insert_own" on public.feedback;
+create policy "feedback_insert_own"
+on public.feedback for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+-- ملاحظة: جدول public.visits الحالي لا يتغير هنا، ولوحة الزوار تبقى كما هي.
