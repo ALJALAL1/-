@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102c26"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10291F">
+<link rel="icon" type="image/png" sizes="192x192" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="عمدة الأحكام">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,40 +19,40 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>
 (function(){try{var t=localStorage.getItem('umdat_theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
-function toggleTheme(){var d=document.documentElement;var t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);try{localStorage.setItem('umdat_theme',t);}catch(e){}var b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الداكن';}
-document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themeBtn');if(b&&document.documentElement.getAttribute('data-theme')==='dark')b.textContent='☀️ الوضع الفاتح';});
+function toggleTheme(){var d=document.documentElement;var t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);try{localStorage.setItem('umdat_theme',t);}catch(e){}var b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'الوضع الفاتح':'الوضع الداكن';}
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themeBtn');if(b&&document.documentElement.getAttribute('data-theme')==='dark')b.textContent='الوضع الفاتح';});
 </script>
 <style>
-:root{--bg:#f4f6f3;--card:#fff;--ink:#17231f;--muted:#718078;--green:#176b50;--pale:#e5f1eb;--line:#e5eae6;--gold:#a47725;--red:#b64d4d}
+:root{--bg:#F3EDE2;--card:#FFFCF4;--ink:#10291F;--muted:#4E5F55;--green:#14532D;--pale:#E7DFC9;--line:#DDD2B8;--gold:#B08A3C;--red:#A63D3D}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Tahoma,Arial,sans-serif}
-header{background:linear-gradient(135deg,#102c26,#1c5945);color:white;padding:calc(22px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 25px 25px}
+header{background:linear-gradient(135deg,#10291F,#1D4534);color:#F3EDE2;border-bottom:3px solid #B08A3C;padding:calc(22px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 25px 25px}
 .top{display:flex;justify-content:space-between;align-items:center}.tag{font-size:12px;background:#ffffff20;padding:7px 10px;border-radius:20px}
-h1{font-size:25px;margin:20px 0 5px}header p{margin:0;color:#d5e7de;font-size:13px}
+h1{font-size:25px;margin:20px 0 5px}header p{margin:0;color:#E7DFC9;font-size:13px}
 main{padding:16px 15px 100px;max-width:680px;margin:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-3px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 3px 12px #15271c08}
 .kicker{font-size:12px;color:var(--muted)}.big{font-size:27px;font-weight:800;margin-top:5px}.green{color:var(--green)}
 section{margin-top:17px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font-size:16px;font-weight:800}
 .phase{margin-bottom:10px}.phase-head,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.phase-head{font-size:13px;margin-bottom:8px}
-.track{height:8px;border-radius:20px;background:#e9eeea;overflow:hidden}.fill{height:100%;background:var(--green);border-radius:20px;width:0}
-.sub{font-size:12px;color:var(--muted)}.assistant{background:#eaf3ee;border:1px solid #d7e8dd;border-radius:17px;padding:14px;line-height:1.7;font-size:14px}
+.track{height:8px;border-radius:20px;background:#E7DFC9;overflow:hidden}.fill{height:100%;background:var(--green);border-radius:20px;width:0}
+.sub{font-size:12px;color:var(--muted)}.assistant{background:#EFE7D3;border:1px solid #DDD2B8;border-radius:17px;padding:14px;line-height:1.7;font-size:14px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-button{border:0;border-radius:13px;padding:13px 12px;font:inherit;font-weight:700;background:var(--green);color:white;cursor:pointer}
-button.secondary{background:#edf2ee;color:var(--ink);border:1px solid var(--line)}
+button{border:0;border-radius:13px;padding:13px 12px;min-height:44px;font:inherit;font-weight:700;background:var(--green);color:white;cursor:pointer}
+button.secondary{background:#EFE7D3;color:var(--ink);border:1px solid var(--line)}
 button.danger{background:#fff0ef;color:var(--red)}
-input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;font:inherit;color:var(--ink);margin-top:6px}
+input,select,textarea{width:100%;padding:12px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#FFFCF4;font:inherit;color:var(--ink);margin-top:6px}
 label{font-size:13px;font-weight:700;display:block;margin-top:12px}
-.tabs{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:4}
-.tabs button{background:transparent;color:var(--muted);padding:8px;font-size:12px}.tabs button.active{color:var(--green);background:var(--pale)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#F3EDE2F2;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:4}
+.tabs button{background:transparent;color:var(--muted);padding:8px;font-size:12px;min-height:48px;flex:1}.tabs button.active{color:var(--green);background:var(--pale)}
 .page{display:none}.page.active{display:block}
 .list{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
-.hnum{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 2px;text-align:center;font-size:13px}
-.hnum.done{background:#e5f1eb;border-color:#b8d7c6;color:#145d43;font-weight:800}
-.hnum.weak{background:#fff3df;border-color:#ecd4a8;color:#8a5a0b}
-.note{font-size:12px;color:var(--muted);line-height:1.7}.pill{font-size:11px;border-radius:20px;padding:5px 8px;background:#edf2ee;color:var(--muted)}
+.hnum{background:#FFFCF4;border:1px solid var(--line);border-radius:10px;padding:10px 2px;text-align:center;font-size:13px;min-height:44px;color:var(--ink)}
+.hnum.done{background:#10291F;border-color:#B08A3C;color:#F3EDE2;font-weight:800}
+.hnum.weak{background:#F7E8C8;border-color:#B08A3C;color:#5C4510;font-weight:700}
+.note{font-size:12px;color:var(--muted);line-height:1.7}.pill{font-size:12px;border-radius:20px;padding:6px 10px;background:#EFE7D3;color:var(--ink);border:1px solid var(--line)}
 @media(min-width:560px){.list{grid-template-columns:repeat(8,1fr)}}
 
 /* قسم التسميع */
-.ts-matn{font-size:21px;line-height:2.3;padding:14px;background:#fbfcfa;border:1px solid var(--line);border-radius:14px;margin-top:12px;transition:filter .25s}
+.ts-matn{font-size:21px;line-height:2.3;padding:14px;background:#FFFCF4;border:1px solid var(--line);border-radius:14px;margin-top:12px;transition:filter .25s}
 .ts-blur{filter:blur(9px);user-select:none;-webkit-user-select:none}
 .ts-ok{color:var(--green);font-weight:700}
 .ts-miss{color:var(--red);text-decoration:underline dotted 2px;text-underline-offset:6px}
@@ -79,11 +81,17 @@ html[data-theme="dark"] .pill{background:#1d2c25}
 html[data-theme="dark"] .ts-matn{background:#101a15}
 html[data-theme="dark"] .ts-extra{background:#3d2f14;color:#e8c37a}
 html[data-theme="dark"] #ts-transcript[readonly]{background:#131f19}
-#themeBtn{background:#ffffff20;color:white;padding:7px 12px;border-radius:20px;font-size:12px}
+#themeBtn{background:#ffffff20;color:#F3EDE2;padding:7px 12px;border-radius:20px;font-size:12px;min-height:44px}
+.field-label{font-size:13px;font-weight:700;display:block;margin-top:12px}
+h2.section-title{font-size:16px}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));background:#10291F;color:#F3EDE2;border:1px solid #B08A3C;border-radius:14px;padding:12px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:9;font-size:14px;line-height:1.6;box-shadow:0 6px 20px #10291F40}
+.toast.show{display:flex}.toast button{background:#B08A3C;color:#10291F;padding:8px 16px;flex:none}
+#appStatus{bottom:calc(152px + env(safe-area-inset-bottom))}
+:focus-visible{outline:3px solid #B08A3C;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><div class="top"><strong>📚 مرافق عمدة الأحكام</strong><span class="tag">خطة الإتقان</span><button id="themeBtn" onclick="toggleTheme()">🌙 الوضع الداكن</button></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
+<header><div class="top"><strong>مرافق عمدة الأحكام</strong><span class="tag">خطة الإتقان</span><button id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
 <main>
 <div id="home" class="page active">
  <div class="grid">
@@ -91,36 +99,36 @@ html[data-theme="dark"] #ts-transcript[readonly]{background:#131f19}
   <div class="card"><div class="kicker">المتبقي</div><div class="big" id="remainCount">414</div></div>
  </div>
  <section class="card">
-  <div class="section-title">تقدم الدورات <span class="pill" id="overall">0%</span></div>
+  <h2 class="section-title">تقدم الدورات <span class="pill" id="overall">0%</span></h2>
   <div class="phase"><div class="phase-head"><b>الدورة الأولى · الحفظ من الصفر</b><span id="p1txt">0/414</span></div><div class="track"><div class="fill" id="p1"></div></div></div>
   <div class="phase"><div class="phase-head"><b>الدورة الثانية · إعادة الحفظ</b><span id="p2txt">0/414</span></div><div class="track"><div class="fill" id="p2"></div></div></div>
   <div class="phase"><div class="phase-head"><b>الدورة الثالثة · مراجعة الرسوخ</b><span id="p3txt">0/414</span></div><div class="track"><div class="fill" id="p3"></div></div></div>
  </section>
- <section><div class="section-title">مساعدك الذكي <span class="pill">متابعة تلقائية</span></div><div class="assistant" id="coach">ابدأ بتسجيل إنجازك اليوم. سأحسب لك المتبقي وأعرض ما يحتاج إلى مراجعة.</div></section>
- <section class="card"><div class="section-title">إنجاز اليوم</div>
-  <label>الدورة</label><select id="cycle"><option value="1">الأولى · الحفظ من الصفر</option><option value="2">الثانية · إعادة الحفظ</option><option value="3">الثالثة · مراجعة الرسوخ</option></select>
-  <label>أرقام الأحاديث التي أتقنتها اليوم (مثال: 1-8 أو 1,2,3)</label><input id="nums" placeholder="اكتب أرقام الأحاديث">
-  <label>أحاديث تحتاج إلى مراجعة</label><input id="weak" placeholder="مثال: 4, 7, 12">
-  <label>ملاحظات التسميع</label><textarea id="memo" rows="2" placeholder="مواضع الخطأ أو توجيه الشيخ..."></textarea>
+ <section><h2 class="section-title">مساعدك الذكي <span class="pill">متابعة تلقائية</span></h2><div class="assistant" id="coach">ابدأ بتسجيل إنجازك اليوم. سأحسب لك المتبقي وأعرض ما يحتاج إلى مراجعة.</div></section>
+ <section class="card"><h2 class="section-title">إنجاز اليوم</h2>
+  <label for="cycle">الدورة</label><select id="cycle"><option value="1">الأولى · الحفظ من الصفر</option><option value="2">الثانية · إعادة الحفظ</option><option value="3">الثالثة · مراجعة الرسوخ</option></select>
+  <label for="nums">أرقام الأحاديث التي أتقنتها اليوم (مثال: 1-8 أو 1,2,3)</label><input id="nums" inputmode="numeric" autocomplete="off" placeholder="اكتب أرقام الأحاديث">
+  <label for="weak">أحاديث تحتاج إلى مراجعة</label><input id="weak" inputmode="numeric" autocomplete="off" placeholder="مثال: 4, 7, 12">
+  <label for="memo">ملاحظات التسميع</label><textarea id="memo" rows="2" placeholder="مواضع الخطأ أو توجيه الشيخ..."></textarea>
   <div class="actions"><button onclick="saveDay()">حفظ الإنجاز</button><button class="secondary" onclick="clearForm()">مسح الحقول</button></div>
  </section>
- <section class="card"><div class="section-title">ملخص اليوم</div><div class="sub" id="todaySummary">لم تسجل إنجازًا بعد.</div></section>
+ <section class="card"><h2 class="section-title">ملخص اليوم</h2><div class="sub" id="todaySummary">لم تسجل إنجازًا بعد.</div></section>
 </div>
 <div id="hadiths" class="page">
- <section class="card"><div class="section-title">متابعة الأحاديث</div><p class="note">اختر الدورة، ثم اضغط على رقم الحديث لتغيير حالته: غير محفوظ ← متقن ← يحتاج مراجعة. هذه اللوحة لتسجيل التقدم، ولقراءة المتن مشكّلًا والتسميع غيبًا مع التصحيح انتقل إلى تبويب «🎙 التسميع».</p>
- <label>الدورة</label><select id="browseCycle" onchange="renderHadiths()"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="3">الدورة الثالثة</option></select>
- <div class="row" style="margin-top:12px"><span class="pill">أخضر: متقن</span><span class="pill">ذهبي: يحتاج مراجعة</span><span class="pill">أبيض: لم ينجز</span></div>
+ <section class="card"><h2 class="section-title">متابعة الأحاديث</h2><p class="note">اختر الدورة، ثم اضغط على رقم الحديث لتغيير حالته: غير محفوظ ← متقن ← يحتاج مراجعة. هذه اللوحة لتسجيل التقدم، ولقراءة المتن مشكّلًا والتسميع غيبًا مع التصحيح انتقل إلى تبويب «التسميع».</p>
+ <label for="browseCycle">الدورة</label><select id="browseCycle" onchange="renderHadiths()"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="3">الدورة الثالثة</option></select>
+ <div class="row" style="margin-top:12px"><span class="pill">✓ متقن</span><span class="pill">! يحتاج مراجعة</span><span class="pill">بلا رمز: لم ينجز</span></div>
  <div class="list" id="hadithList"></div></section>
 </div>
 <div id="history" class="page">
- <section class="card"><div class="section-title">سجل الإنجاز</div><div id="historyList" class="note">لا توجد سجلات بعد.</div></section>
- <section class="card"><div class="section-title">إعدادات الخطة</div>
- <label>موعد الهدف</label><input id="deadline" type="text" value="5 شوال" />
- <label>الهدف اليومي التقريبي</label><input id="target" type="number" min="1" max="50" value="11"/>
+ <section class="card"><h2 class="section-title">سجل الإنجاز</h2><div id="historyList" class="note">لا توجد سجلات بعد.</div></section>
+ <section class="card"><h2 class="section-title">إعدادات الخطة</h2>
+ <label for="deadline">موعد الهدف</label><input id="deadline" type="text" value="5 شوال" />
+ <label for="target">الهدف اليومي التقريبي</label><input id="target" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" value="11"/>
  <p class="note">يُحفظ تقدمك على هذا الجهاز فقط. نزّل نسخة احتياطية بين فترة وأخرى واحتفظ بها في ملفاتك، حتى تستعيد سجلك لو مسحت بيانات المتصفح أو غيّرت جوالك.</p>
  <div class="actions"><button class="secondary" onclick="exportData()">تنزيل نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('importFile').click()">استعادة نسخة احتياطية</button></div>
  <input type="file" id="importFile" accept="application/json,.json" onchange="importData(event)" style="display:none"/>
- <label>تنبيهات الحفظ</label>
+ <div class="field-label">تنبيهات الحفظ</div>
  <p class="note" id="notifStatus">فعّل التنبيهات ليصلك تذكير كل ساعتين أن تسجّل ما حفظته، ما دام الموقع مفتوحاً أو مضافاً إلى الشاشة الرئيسية.</p>
  <div class="actions"><button class="secondary" id="notifBtn" onclick="toggleNotifications()">تفعيل تنبيه كل ساعتين</button><button class="secondary" onclick="sendReminder(true)">تجربة تنبيه الآن</button></div>
  <div class="actions"><button class="danger" onclick="resetData()">مسح كل البيانات</button></div>
@@ -128,56 +136,295 @@ html[data-theme="dark"] #ts-transcript[readonly]{background:#131f19}
 </div>
 
 <div id="tasmee" class="page">
- <section class="card"><div class="section-title">🎙 التسميع والتصحيح <span class="pill">المتن مشكّلًا</span></div>
+ <section class="card"><h2 class="section-title">التسميع والتصحيح <span class="pill">المتن مشكّلًا</span></h2>
  <p class="note">اختر الحديث، أخفِ المتن، ثم سمّعه غيبًا بصوتك فيصحّح لك كلمةً كلمة: الأخضر صحيح، والأحمر المنقّط ناقص أو مخطئ، والبرتقالي زائد.</p>
- <label>الحديث</label><select id="ts-select"></select>
- <div class="ts-nav"><button class="secondary" id="ts-prev">→ السابق</button><span class="ts-jump"><input id="ts-jump" type="number" min="1" max="414" placeholder="رقم"><button class="secondary" id="ts-go">اذهب</button></span><button class="secondary" id="ts-next">التالي ←</button></div>
+ <label for="ts-select">الحديث</label><select id="ts-select"></select>
+ <div class="ts-nav"><button class="secondary" id="ts-prev">→ السابق</button><span class="ts-jump"><input id="ts-jump" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" aria-label="رقم الحديث للانتقال إليه" placeholder="رقم"><button class="secondary" id="ts-go">اذهب</button></span><button class="secondary" id="ts-next">التالي ←</button></div>
  <p class="note" id="ts-title" style="margin-top:12px;font-weight:700"></p>
  <div class="ts-matn" id="ts-matn">جارٍ تحميل المتن…</div>
- <div class="actions"><button class="secondary" id="ts-toggle">🙈 إخفاء المتن للتسميع غيبًا</button><button class="secondary" id="ts-hint-btn">💡 الكلمة التالية</button></div>
- <p class="note" id="ts-hint"></p>
- <button id="ts-mic">🎙 ابدأ التسميع</button>
- <p class="note" id="ts-status"></p>
+ <div class="actions"><button class="secondary" id="ts-toggle">إخفاء المتن للتسميع غيبًا</button><button class="secondary" id="ts-hint-btn">الكلمة التالية</button></div>
+ <p class="note" id="ts-hint" aria-live="polite"></p>
+ <button id="ts-mic">ابدأ التسميع</button>
+ <p class="note" id="ts-status" role="status" aria-live="polite"></p>
  <label for="ts-transcript">نص تسميعك (قابل للتعديل)</label>
  <textarea id="ts-transcript" rows="4" placeholder="سيظهر كلامك هنا بعد التسميع بالميكروفون. يمكنك تعديله: احذف كلمة، أو أضف كلمة لم تُسمَع، أو اكتب تسميعك بنفسك…"></textarea>
  <p class="note">بعد ما تعدّل النص اضغط «صحّح النص»، ثم سجّله منجزًا متقنًا أو يحتاج مراجعة.</p>
- <div class="actions"><button id="ts-check">✓ صحّح النص</button><button class="secondary" id="ts-clear">مسح النص</button></div>
+ <div class="actions"><button id="ts-check">صحّح النص</button><button class="secondary" id="ts-clear">مسح النص</button></div>
  <div id="ts-result" style="display:none">
-  <section style="margin-top:14px"><div class="ts-score" id="ts-score"></div>
+  <section style="margin-top:14px"><div class="ts-score" id="ts-score" aria-live="polite"></div>
   <div class="ts-matn" id="ts-corrected"></div>
   <p class="note" id="ts-missed"></p>
-  <div class="actions"><button id="ts-mark-done">✓ سجّله منجزًا متقنًا</button><button class="secondary" id="ts-mark-weak">يحتاج مراجعة</button></div>
-  <p class="note" id="ts-confirm"></p></section>
+  <div class="actions"><button id="ts-mark-done">سجّله منجزًا متقنًا</button><button class="secondary" id="ts-mark-weak">يحتاج مراجعة</button></div>
+  <p class="note" id="ts-confirm" role="status" aria-live="polite"></p></section>
  </div>
  </section>
 </div>
 </main>
-<nav class="tabs"><button class="active" onclick="showPage('home',this)">⌂ الرئيسية</button><button onclick="showPage('hadiths',this)">☷ الأحاديث</button><button onclick="showPage('tasmee',this)">🎙 التسميع</button><button onclick="showPage('history',this)">◷ السجل والإعدادات</button></nav>
+<nav class="tabs" aria-label="أقسام الموقع"><button class="active" aria-current="page" onclick="showPage('home',this)">الرئيسية</button><button onclick="showPage('hadiths',this)">الأحاديث</button><button onclick="showPage('tasmee',this)">التسميع</button><button onclick="showPage('history',this)">السجل والإعدادات</button></nav>
+<div class="toast" id="undoToast"><span id="undoText" role="status" aria-live="polite"></span><button id="undoBtn" type="button">تراجع</button></div>
+<div class="toast" id="appStatus" role="status" aria-live="polite"></div>
 <script>
-const KEY='umdat_hifz_v1';let data=JSON.parse(localStorage.getItem(KEY)||'{"states":[{}, {}, {}],"logs":[],"deadline":"5 شوال","target":11}');
-function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function showPage(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(id==='hadiths')renderHadiths();if(id==='history')renderHistory()}
-function counts(c){let s=data.states[c-1],done=0,weak=0;for(let i=1;i<=414;i++){if(s[i]==='done')done++;if(s[i]==='weak')weak++}return {done,weak,remain:414-done}}
-function render(){let c=Number(document.getElementById('cycle')?.value||1),x=counts(c);document.getElementById('doneCount').textContent=x.done+' / 414';document.getElementById('remainCount').textContent=x.remain;
-let total=0;for(let i=1;i<=3;i++){let n=counts(i).done;document.getElementById('p'+i).style.width=(n/414*100)+'%';document.getElementById('p'+i+'txt').textContent=n+'/414';total+=n}document.getElementById('overall').textContent=Math.round(total/1242*100)+'%';
-let weakTotal=data.states.reduce((a,s)=>a+Object.values(s).filter(v=>v==='weak').length,0);
-document.getElementById('coach').textContent=x.done===0?'ابدأ اليوم بحفظ أول مجموعة. بعد تسجيل الأحاديث المتقنة سأحسب لك ما تبقى.':`أحسنت، أتقنت ${x.done} حديثًا في هذه الدورة، والمتبقي ${x.remain}. لديك ${x.weak} حديثًا معلّمًا للمراجعة. إجمالي الأحاديث التي تحتاج مراجعة في الدورات الثلاث: ${weakTotal}.`;
-document.getElementById('todaySummary').textContent=data.logs.length?data.logs[data.logs.length-1].summary:'لم تسجل إنجازًا بعد.'}
-function parseNums(str){let out=[];str.split(/[,،\s]+/).filter(Boolean).forEach(t=>{if(t.includes('-')){let [a,b]=t.split('-').map(Number);if(a>0&&b>=a&&b<=414)for(let i=a;i<=b;i++)out.push(i)}else{let n=Number(t);if(n>=1&&n<=414&&Number.isInteger(n))out.push(n)}});return [...new Set(out)]}
-function saveDay(){let c=Number(document.getElementById('cycle').value),nums=parseNums(document.getElementById('nums').value),weak=parseNums(document.getElementById('weak').value);if(!nums.length&&!weak.length){alert('أدخل أرقام الأحاديث أولًا.');return}nums.forEach(n=>data.states[c-1][n]='done');weak.forEach(n=>data.states[c-1][n]='weak');let memo=document.getElementById('memo').value;let summary=`الدورة ${c}: تم تسجيل ${nums.length} حديثًا، و${weak.length} حديثًا للمراجعة. ${memo}`;data.logs.push({date:new Date().toLocaleDateString('ar-SA'),summary,cycle:c,nums,weak});persist();clearForm();alert('تم حفظ إنجازك على هذا الجهاز.')}
+const KEY='umdat_hifz_v1',CORRUPT_KEY=KEY+'_corrupt_backup';
+function defaultData(){return{states:[{},{},{}],logs:[],deadline:'5 شوال',target:11}}
+function normalizeDigits(str){return String(str==null?'':str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+function isPlainObject(v){return !!v&&typeof v==='object'&&!Array.isArray(v)}
+/* تطبيع آمن متوافق خلفيًا مع الشكل الحالي {states:[{},{},{}],logs,deadline,target}:
+   يقبل الشكل القديم كما هو، ويحذف أي قيم/مفاتيح غير صالحة دون أن ينهار. */
+function normalizeData(d){
+  let out=defaultData();
+  if(!isPlainObject(d))return out;
+  if(Array.isArray(d.states)){
+    for(let c=0;c<3;c++){
+      let st=isPlainObject(d.states[c])?d.states[c]:{};
+      for(let k of Object.keys(st)){
+        let n=Number(normalizeDigits(k));
+        if(Number.isInteger(n)&&n>=1&&n<=414&&(st[k]==='done'||st[k]==='weak'))out.states[c][n]=st[k];
+      }
+    }
+  }
+  if(Array.isArray(d.logs)){
+    out.logs=d.logs.filter(isPlainObject).map(l=>({
+      date:typeof l.date==='string'?l.date:'',
+      summary:typeof l.summary==='string'?l.summary:'',
+      cycle:[1,2,3].includes(Number(l.cycle))?Number(l.cycle):1,
+      nums:Array.isArray(l.nums)?l.nums.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=414):[],
+      weak:Array.isArray(l.weak)?l.weak.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=414):[]
+    })).filter(l=>l.summary||l.date);
+  }
+  if(typeof d.deadline==='string'&&d.deadline.trim())out.deadline=d.deadline;
+  let t=Number(normalizeDigits(d.target));
+  if(Number.isFinite(t)&&t>=1)out.target=Math.min(50,Math.round(t));
+  return out;
+}
+/* تحقق صارم للاستيراد: أي خلل يرفض الملف كاملًا دون المساس بالتقدم الحالي */
+function isValidBackup(d){
+  if(!isPlainObject(d)||!Array.isArray(d.states)||d.states.length!==3||!Array.isArray(d.logs))return false;
+  for(let st of d.states){
+    if(!isPlainObject(st))return false;
+    for(let k of Object.keys(st)){
+      let n=Number(k);
+      if(!Number.isInteger(n)||n<1||n>414||(st[k]!=='done'&&st[k]!=='weak'))return false;
+    }
+  }
+  for(let l of d.logs){if(!isPlainObject(l)||typeof l.summary!=='string')return false}
+  if(d.deadline!==undefined&&typeof d.deadline!=='string')return false;
+  if(d.target!==undefined&&!Number.isFinite(Number(d.target)))return false;
+  return true;
+}
+let loadWarning='';
+function loadData(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){loadWarning='تعذّر قراءة تقدمك المحفوظ على هذا الجهاز. تحقق من إعدادات المتصفح.';return defaultData()}
+  if(raw===null||raw==='')return defaultData();
+  try{
+    let parsed=JSON.parse(raw);
+    if(!isPlainObject(parsed)||!Array.isArray(parsed.states))throw new Error('bad shape');
+    return normalizeData(parsed);
+  }catch(e){
+    /* النص التالف يُحفظ في مفتاح منفصل قبل أي كتابة فوقه، حتى لا يضيع */
+    try{localStorage.setItem(CORRUPT_KEY,raw)}catch(_){}
+    loadWarning='وجدنا بيانات تقدم تالفة على هذا الجهاز، فحفظنا نسخة منها جانبًا وبدأنا بسجل نظيف. إن كان لديك نسخة احتياطية فاستعدها من السجل والإعدادات.';
+    return defaultData();
+  }
+}
+let data=loadData();
+let statusTimer=null;
+function announce(msg){
+  let el=document.getElementById('appStatus');if(!el)return;
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(statusTimer);statusTimer=setTimeout(()=>el.classList.remove('show'),6000);
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(data))}
+  catch(e){announce('تنبيه: تعذّر حفظ تقدمك على هذا الجهاز (قد تكون المساحة ممتلئة أو التصفح خاصًا). نزّل نسخة احتياطية من السجل والإعدادات حتى لا يضيع تقدمك.');render();return false}
+  render();return true;
+}
+/* مزامنة بين التبويبات: أي حفظ في تبويب آخر ينعكس هنا فورًا */
+window.addEventListener('storage',e=>{
+  if(e.key!==KEY||!e.newValue)return;
+  try{
+    let parsed=JSON.parse(e.newValue);
+    if(!isPlainObject(parsed)||!Array.isArray(parsed.states))return;
+    data=normalizeData(parsed);
+    render();
+    if(document.getElementById('hadiths').classList.contains('active'))renderHadiths();
+    if(document.getElementById('history').classList.contains('active'))renderHistory();
+    announce('تم تحديث تقدمك من تبويب آخر.');
+  }catch(_){/* قيمة تالفة من تبويب آخر: لا نكتب فوق تقدمنا */}
+});
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tabs button').forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current')});
+  if(btn){btn.classList.add('active');btn.setAttribute('aria-current','page')}
+  if(id==='hadiths')renderHadiths();
+  if(id==='history')renderHistory();
+}
+function counts(c){let s=data.states[c-1],done=0,weak=0;for(let i=1;i<=414;i++){if(s[i]==='done')done++;if(s[i]==='weak')weak++}return{done,weak,remain:414-done}}
+function render(){
+  let c=Number(document.getElementById('cycle')?.value||1),x=counts(c);
+  document.getElementById('doneCount').textContent=x.done+' / 414';
+  document.getElementById('remainCount').textContent=x.remain;
+  let total=0;
+  for(let i=1;i<=3;i++){let n=counts(i).done;document.getElementById('p'+i).style.width=(n/414*100)+'%';document.getElementById('p'+i+'txt').textContent=n+'/414';total+=n}
+  document.getElementById('overall').textContent=Math.round(total/1242*100)+'%';
+  let weakTotal=data.states.reduce((a,s)=>a+Object.values(s).filter(v=>v==='weak').length,0);
+  document.getElementById('coach').textContent=x.done===0?'ابدأ اليوم بحفظ أول مجموعة. بعد تسجيل الأحاديث المتقنة سأحسب لك ما تبقى.':`أحسنت، أتقنت ${x.done} حديثًا في هذه الدورة، والمتبقي ${x.remain}. لديك ${x.weak} حديثًا معلّمًا للمراجعة. إجمالي الأحاديث التي تحتاج مراجعة في الدورات الثلاث: ${weakTotal}.`;
+  document.getElementById('todaySummary').textContent=data.logs.length?data.logs[data.logs.length-1].summary:'لم تسجل إنجازًا بعد.';
+}
+function parseNums(str){
+  let out=[];
+  normalizeDigits(str).replace(/[–—]/g,'-').split(/[,،\s]+/).filter(Boolean).forEach(t=>{
+    if(t.includes('-')){let[a,b]=t.split('-').map(Number);if(a>0&&b>=a&&b<=414)for(let i=a;i<=b;i++)out.push(i)}
+    else{let n=Number(t);if(n>=1&&n<=414&&Number.isInteger(n))out.push(n)}
+  });
+  return[...new Set(out)];
+}
+function saveDay(){
+  let c=Number(document.getElementById('cycle').value),nums=parseNums(document.getElementById('nums').value),weak=parseNums(document.getElementById('weak').value);
+  if(!nums.length&&!weak.length){announce('أدخل أرقام الأحاديث أولًا.');return}
+  nums.forEach(n=>data.states[c-1][n]='done');weak.forEach(n=>data.states[c-1][n]='weak');
+  let memo=document.getElementById('memo').value;
+  let summary=`الدورة ${c}: تم تسجيل ${nums.length} حديثًا، و${weak.length} حديثًا للمراجعة. ${memo}`;
+  data.logs.push({date:new Date().toLocaleDateString('ar-SA'),summary,cycle:c,nums,weak});
+  if(persist())announce('تم حفظ إنجازك على هذا الجهاز.');
+  clearForm();
+}
 function clearForm(){['nums','weak','memo'].forEach(id=>document.getElementById(id).value='')}
-function renderHadiths(){let c=Number(document.getElementById('browseCycle').value),s=data.states[c-1],el=document.getElementById('hadithList');el.innerHTML='';for(let i=1;i<=414;i++){let b=document.createElement('button');b.className='hnum '+(s[i]==='done'?'done':s[i]==='weak'?'weak':'');b.textContent=i;b.title='اضغط لتغيير الحالة';b.onclick=()=>{let v=s[i];s[i]=v==='done'?'weak':v==='weak'?undefined:'done';persist();renderHadiths()};el.appendChild(b)}}
-function renderHistory(){document.getElementById('deadline').value=data.deadline;document.getElementById('target').value=data.target;let el=document.getElementById('historyList');el.innerHTML=data.logs.length?'': 'لا توجد سجلات بعد.';[...data.logs].reverse().forEach(l=>{let d=document.createElement('div');d.style.padding='10px 0';d.style.borderBottom='1px solid #e5eae6';d.textContent=l.date+' · '+l.summary;el.appendChild(d)})}
-document.getElementById('deadline').addEventListener('change',e=>{data.deadline=e.target.value;persist()});document.getElementById('target').addEventListener('change',e=>{data.target=Number(e.target.value)||11;persist()});
-function exportData(){let stamp=new Date().toISOString().slice(0,10),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='umdat-backup-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);alert('تم تنزيل النسخة الاحتياطية. احتفظ بالملف في مكان آمن.')}
-function importData(e){let f=e.target.files[0];e.target.value='';if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.states)||d.states.length!==3||!Array.isArray(d.logs))throw 0;if(!confirm('استعادة النسخة ستحل محل تقدمك الحالي على هذا الجهاز. هل أنت متأكد؟'))return;data={states:d.states,logs:d.logs,deadline:d.deadline||'5 شوال',target:Number(d.target)||11};persist();renderHistory();alert('تمت استعادة النسخة الاحتياطية بنجاح.')}catch{alert('الملف غير صالح، اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.')}};r.readAsText(f)}
-function resetData(){if(confirm('هل أنت متأكد من مسح جميع بيانات الحفظ؟')){data={states:[{},{},{}],logs:[],deadline:'5 شوال',target:11};persist();renderHistory()}}
+/* شبكة 414: تحديث الزر المضغوط في مكانه حتى لا يضيع التركيز أو موضع التمرير */
+const STATE_LABEL={done:'متقن',weak:'يحتاج مراجعة'};
+function paintHadithButton(b,n,state){
+  b.className='hnum '+(state==='done'?'done':state==='weak'?'weak':'');
+  b.textContent=n+(state==='done'?' ✓':state==='weak'?' !':'');
+  b.setAttribute('aria-label','الحديث '+n+': '+(STATE_LABEL[state]||'غير محفوظ')+'. اضغط لتغيير الحالة');
+}
+let undoInfo=null,undoTimer=null;
+function hideUndo(refocus){
+  document.getElementById('undoToast').classList.remove('show');
+  clearTimeout(undoTimer);
+  if(refocus&&undoInfo){
+    let b=document.querySelector('#hadithList .hnum[data-n="'+undoInfo.n+'"]');
+    if(b&&Number(document.getElementById('browseCycle').value)===undoInfo.cycle)b.focus();
+  }
+  undoInfo=null;
+}
+function showUndo(cycle,n,prev,next){
+  undoInfo={cycle,n,prev};
+  document.getElementById('undoText').textContent='الحديث '+n+': أصبح «'+(STATE_LABEL[next]||'غير محفوظ')+'».';
+  document.getElementById('undoToast').classList.add('show');
+  clearTimeout(undoTimer);
+  undoTimer=setTimeout(()=>hideUndo(document.activeElement===document.getElementById('undoBtn')),6000);
+}
+document.getElementById('undoBtn').addEventListener('click',()=>{
+  if(!undoInfo)return;
+  let{cycle,n,prev}=undoInfo;
+  if(prev===undefined)delete data.states[cycle-1][n];else data.states[cycle-1][n]=prev;
+  persist();
+  if(Number(document.getElementById('browseCycle').value)===cycle){
+    let b=document.querySelector('#hadithList .hnum[data-n="'+n+'"]');
+    if(b)paintHadithButton(b,n,prev);
+  }
+  hideUndo(true);
+  announce('تم التراجع: الحديث '+n+' عاد إلى «'+(STATE_LABEL[prev]||'غير محفوظ')+'».');
+});
+function renderHadiths(){
+  let c=Number(document.getElementById('browseCycle').value),s=data.states[c-1],el=document.getElementById('hadithList');
+  el.innerHTML='';
+  let frag=document.createDocumentFragment();
+  for(let i=1;i<=414;i++){
+    let b=document.createElement('button');
+    b.type='button';b.dataset.n=i;
+    paintHadithButton(b,i,s[i]);
+    b.onclick=()=>{
+      let prev=data.states[c-1][i];
+      let next=prev==='done'?'weak':prev==='weak'?undefined:'done';
+      if(next===undefined)delete data.states[c-1][i];else data.states[c-1][i]=next;
+      persist();
+      paintHadithButton(b,i,next);
+      showUndo(c,i,prev,next);
+    };
+    frag.appendChild(b);
+  }
+  el.appendChild(frag);
+}
+function renderHistory(){
+  document.getElementById('deadline').value=data.deadline;
+  document.getElementById('target').value=data.target;
+  let el=document.getElementById('historyList');
+  el.innerHTML=data.logs.length?'':'لا توجد سجلات بعد.';
+  [...data.logs].reverse().forEach(l=>{
+    let d=document.createElement('div');
+    d.style.padding='10px 0';d.style.borderBottom='1px solid var(--line)';
+    d.textContent=l.date+' · '+l.summary;el.appendChild(d);
+  });
+}
+document.getElementById('deadline').addEventListener('change',e=>{data.deadline=e.target.value;persist()});
+document.getElementById('target').addEventListener('change',e=>{
+  let t=Number(normalizeDigits(e.target.value));
+  data.target=Number.isFinite(t)&&t>=1?Math.min(50,Math.round(t)):11;
+  e.target.value=data.target;persist();
+});
+/* تطبيع الأرقام العربية المشرقية أثناء الكتابة في المدخلات الرقمية */
+['nums','weak','target','ts-jump'].forEach(id=>{
+  let el=document.getElementById(id);if(!el)return;
+  el.addEventListener('input',()=>{let v=normalizeDigits(el.value);if(v!==el.value)el.value=v});
+});
+function exportData(){
+  let stamp=new Date().toISOString().slice(0,10),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='umdat-backup-'+stamp+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  announce('تم تنزيل النسخة الاحتياطية. احتفظ بالملف في مكان آمن.');
+}
+function importData(e){
+  let f=e.target.files[0];e.target.value='';if(!f)return;
+  let r=new FileReader();
+  r.onload=()=>{
+    let d;
+    try{d=JSON.parse(r.result)}catch(_){announce('الملف غير صالح، فلم نغيّر تقدمك الحالي. اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.');return}
+    if(!isValidBackup(d)){announce('الملف غير صالح، فلم نغيّر تقدمك الحالي. اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.');return}
+    if(!confirm('استعادة النسخة ستحل محل تقدمك الحالي على هذا الجهاز. هل أنت متأكد؟'))return;
+    data=normalizeData(d);
+    if(persist())announce('تمت استعادة النسخة الاحتياطية بنجاح.');
+    renderHistory();
+  };
+  r.onerror=()=>announce('تعذّرت قراءة الملف، فلم نغيّر تقدمك الحالي.');
+  r.readAsText(f);
+}
+function resetData(){if(confirm('هل أنت متأكد من مسح جميع بيانات الحفظ؟')){data=defaultData();persist();renderHistory();announce('تم مسح جميع بيانات الحفظ.')}} 
 const NOTIF_KEY='umdat_notif_v1';let notifTimer=null;
-function notifState(){try{return JSON.parse(localStorage.getItem(NOTIF_KEY)||'{"enabled":false,"last":0}')}catch{return{enabled:false,last:0}}}
-function saveNotif(st){localStorage.setItem(NOTIF_KEY,JSON.stringify(st));updateNotifUI()}
-function updateNotifUI(){let st=notifState(),btn=document.getElementById('notifBtn'),txt=document.getElementById('notifStatus');if(!btn)return;btn.textContent=st.enabled?'إيقاف التنبيهات':'تفعيل تنبيه كل ساعتين';txt.textContent=st.enabled?'التنبيهات مفعّلة: سيصلك تذكير كل ساعتين أن تسجّل ما حفظته، ما دام الموقع مفتوحاً أو مضافاً إلى الشاشة الرئيسية ومسموحاً له بالإشعارات.':'فعّل التنبيهات ليصلك تذكير كل ساعتين أن تسجّل ما حفظته، ما دام الموقع مفتوحاً أو مضافاً إلى الشاشة الرئيسية.'}
-async function toggleNotifications(){let st=notifState();if(st.enabled){st.enabled=false;saveNotif(st);clearTimeout(notifTimer);return}if(!('Notification'in window)){alert('متصفحك لا يدعم الإشعارات. أضف الموقع إلى الشاشة الرئيسية ثم جرّب مرة أخرى.');return}let perm=await Notification.requestPermission();if(perm!=='granted'){alert('لم يتم منح إذن الإشعارات. فعّله من إعدادات المتصفح أو الجوال ثم جرّب مرة أخرى.');return}st.enabled=true;st.last=Date.now();saveNotif(st);scheduleReminder();alert('تم تفعيل التنبيهات، سيصلك أول تذكير بعد ساعتين.')}
-function scheduleReminder(){clearTimeout(notifTimer);let st=notifState();if(!st.enabled)return;let wait=Math.max(0,(st.last+2*60*60*1000)-Date.now());notifTimer=setTimeout(()=>sendReminder(false),wait)}
-async function sendReminder(test){if(!('Notification'in window)||Notification.permission!=='granted'){if(test)alert('فعّل التنبيهات أولاً واسمح بالإشعارات.');return}let c=Number(document.getElementById('cycle')?.value||1),x=counts(c),body='سجّل ما حفظته اليوم من عمدة الأحكام. أنجزت '+x.done+' من 414 حديثاً في الدورة '+c+'، والمتبقي '+x.remain+'.';let opts={body,icon:'./manifest.webmanifest',tag:'umdat-reminder',renotify:true};try{let reg=await navigator.serviceWorker.ready;await reg.showNotification('مرافق عمدة الأحكام',opts)}catch{new Notification('مرافق عمدة الأحكام',opts)}if(!test){let st=notifState();st.last=Date.now();saveNotif(st);scheduleReminder()}}
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();updateNotifUI();scheduleReminder();
+function notifState(){try{let st=JSON.parse(localStorage.getItem(NOTIF_KEY)||'{"enabled":false,"last":0}');return{enabled:!!st.enabled,last:Number(st.last)||0}}catch{return{enabled:false,last:0}}}
+function saveNotif(st){try{localStorage.setItem(NOTIF_KEY,JSON.stringify(st))}catch(e){announce('تعذّر حفظ إعداد التنبيهات على هذا الجهاز.')}updateNotifUI()}
+function updateNotifUI(){
+  let st=notifState(),btn=document.getElementById('notifBtn'),txt=document.getElementById('notifStatus');
+  if(!btn)return;
+  btn.textContent=st.enabled?'إيقاف التنبيهات':'تفعيل تنبيه كل ساعتين';
+  txt.textContent=st.enabled?'التنبيهات مفعّلة: سيصلك تذكير كل ساعتين أن تسجّل ما حفظته، ما دام الموقع مفتوحاً أو مضافاً إلى الشاشة الرئيسية ومسموحاً له بالإشعارات.':'فعّل التنبيهات ليصلك تذكير كل ساعتين أن تسجّل ما حفظته، ما دام الموقع مفتوحاً أو مضافاً إلى الشاشة الرئيسية.';
+}
+async function toggleNotifications(){
+  let st=notifState();
+  if(st.enabled){st.enabled=false;saveNotif(st);clearTimeout(notifTimer);announce('تم إيقاف التنبيهات.');return}
+  if(!('Notification'in window)){announce('متصفحك لا يدعم الإشعارات. أضف الموقع إلى الشاشة الرئيسية ثم جرّب مرة أخرى.');return}
+  let perm=await Notification.requestPermission();
+  if(perm!=='granted'){announce('لم يتم منح إذن الإشعارات. فعّله من إعدادات المتصفح أو الجوال ثم جرّب مرة أخرى.');return}
+  st.enabled=true;st.last=Date.now();saveNotif(st);scheduleReminder();
+  announce('تم تفعيل التنبيهات، سيصلك أول تذكير بعد ساعتين.');
+}
+function scheduleReminder(){
+  clearTimeout(notifTimer);
+  let st=notifState();if(!st.enabled)return;
+  let wait=Math.max(0,(st.last+2*60*60*1000)-Date.now());
+  notifTimer=setTimeout(()=>sendReminder(false),wait);
+}
+async function sendReminder(test){
+  if(!('Notification'in window)||Notification.permission!=='granted'){if(test)announce('فعّل التنبيهات أولاً واسمح بالإشعارات.');return}
+  let c=Number(document.getElementById('cycle')?.value||1),x=counts(c);
+  let body='سجّل ما حفظته اليوم من عمدة الأحكام. أنجزت '+x.done+' من 414 حديثاً في الدورة '+c+'، والمتبقي '+x.remain+'.';
+  let opts={body,icon:'./icon.svg',badge:'./icon.svg',tag:'umdat-reminder',renotify:true};
+  try{let reg=await navigator.serviceWorker.ready;await reg.showNotification('مرافق عمدة الأحكام',opts)}
+  catch{new Notification('مرافق عمدة الأحكام',opts)}
+  if(!test){let st=notifState();st.last=Date.now();saveNotif(st);scheduleReminder()}
+}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();updateNotifUI();scheduleReminder();
+if(loadWarning)announce(loadWarning);
 </script><script src="tasmee.js"></script></body></html>
