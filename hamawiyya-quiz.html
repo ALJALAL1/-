@@ -50,7 +50,6 @@
     <div class="score"><span id="rScore"></span> / <span id="rTotal"></span></div>
     <p id="rMsg"></p>
     <p class="note" id="rSave"></p>
-    <button id="retrySave" style="display:none;margin-top:10px">إعادة إرسال النتيجة</button>
   </div>
 </div>
 
@@ -106,9 +105,8 @@ document.getElementById('quizForm').addEventListener('submit', async function(e)
   const err=document.getElementById('errMsg'); err.style.display='none';
   const name=document.getElementById('studentName').value.trim().replace(/\s+/g,' ');
   const parts=name.split(' ');
-  const bad=['وش','ايش','مجهول','طالب','اختبار','تجربة','خليها','على','الله','لا','ما','ادري','مدري','الورد','صادق','فهيم','حبيبي','اخي','صديقي','ملك','اسطورة','بطل','زعيم'];
-  const firstNames=['محمد','أحمد','احمد','عبدالله','عبد','إسلام','اسلام','يوسف','إبراهيم','ابراهيم','عمر','علي','حسن','حسين','خالد','سالم','سعيد','سعد','فهد','فيصل','ناصر','سلطان','ماجد','راشد','طارق','زياد','كريم','سامي','هشام','سهيل','عبدالرحمن','عبدالعزيز','عبدالوهاب','عبدالسلام','عبدالمجيد','عبدالحميد','عبدالكريم','عبداللطيف','عبدالقادر','عبدالرزاق','عبدالناصر','عبدالملك','عبدالإله','عبدالاله','عبدالغني','عبدالحكيم','عبدالرؤوف','عبدالصبور','عبدالشكور','عبدالفتاح','عبدالوهاب','أنس','انس','بلال','حمزة','حمزه','طلحة','طلحه','الزبير','سفيان','معاذ','عمار','ياسر','زيد','أسامة','اسامة','اسامه','معاوية','معاويه','عثمان','أيوب','ايوب','إسماعيل','اسماعيل','إسحاق','اسحاق','يعقوب','داود','سليمان','موسى','عيسى','يحيى','زكريا','إلياس','الياس','هود','صالح','شعيب','لوط','نوح','آدم','ادم','إدريس','ادريس','هارون','عمران','لقمان','أمين','امين','أيمن','ايمن','بدر','تميم','ثامر','جابر','حاتم','حازم','حسام','حمدان','حمود','خليل','رامي','رائد','راكان','ربيع','رجب','رضوان','رفيق','رمضان','ريان','زاهر','زهير','ساجد','ساري','سالم','سامر','سراج','سفيان','سلامة','سليمان','سمير','سنان','سيف','شادي','شاكر','شريف','شعبان','شفيق','شهاب','صابر','صادق','صالح','صبري','صفوان','صلاح','ضياء','ضيف','طاهر','طلال','طه','ظافر','عادل','عارف','عاصم','عامر','عباس','عبود','عبيد','عدنان','عرفان','عزام','عصام','عطية','عقيل','علاء','علان','علم','علوان','عماد','عمار','عمران','عمرو','عنتر','عوض','عون','عيسى','غازي','غالب','غانم','غسان','غيث','فادي','فارس','فاروق','فاضل','فالح','فايز','فتحي','فخر','فراس','فرحان','فرج','فريد','فهد','فؤاد','فواز','فيصل','قاسم','قتيبة','قحطان','قدري','قيس','كامل','كريم','كمال','كنعان','لؤي','لبيد','لطفي','ليث','ماجد','مازن','مالك','ماهر','مبارك','مجدي','مجيد','محسن','محفوظ','محمد','محمود','محيي','مختار','مدحت','مراد','مرتضى','مرشد','مروان','مسعود','مشاري','مشعل','مصطفى','مصعب','مضر','مطلق','معاذ','معتصم','معتز','معمر','معن','معين','مفيد','مقبول','مقداد','مكرم','ملحم','منذر','منصور','منير','مهاب','مهند','مهيب','مؤيد','موسى','موفق','مؤمن','ميثم','ميسرة','ناجي','نادر','ناصر','ناصف','نافع','نايف','نبيل','نجيب','نديم','نذير','نزار','نزيه','نسيم','نشأت','نصر','نصير','نظام','نعمان','نعيم','نهاد','نواف','نوح','نور','نوري','نوفل','هادي','هارون','هاشم','هاني','هايل','هبة','هجرس','هداية','هرمز','هشام','هلال','همام','هند','هود','هيثم','هيكل','وائل','واجد','واصل','وافي','وجدي','وجيه','وحيد','وديع','ورد','وسام','وسيم','وصفي','وضاح','وفيق','وليد','وهاب','وهبي','وهيب','ياسر','ياسين','يحيى','يزيد','يسار','يسري','يعقوب','يعمر','يقظان','يمام','يمان','يمن','يوسف','يوسفي','يوشع','يونس','يونسي'];
-  const validName=parts.length>=3 && firstNames.includes(parts[0]) && parts.every(w=>/^[\u0600-\u06FF]{2,}$/.test(w) && !bad.includes(w) && !/^(.)\1+$/.test(w));
+  const bad=['وش','ايش','مجهول','طالب','اختبار','تجربة','test','name','لا','ما','ادري','مدري','xxx','abc'];
+  const validName=parts.length>=3 && parts.every(w=>/^[\u0600-\u06FF]{2,}$/.test(w) && !bad.includes(w) && !/^(.)\1+$/.test(w));
   if(!validName){ err.textContent='اكتب اسمك الثلاثي الحقيقي بالعربية، مثل: محمد أحمد علي. الأسماء الغريبة أو الناقصة مرفوضة.'; err.style.display='block'; document.getElementById('studentName').focus(); return; }
   let score=0, answered=0;
   QUESTIONS.forEach(function(_,i){
@@ -120,37 +118,17 @@ document.getElementById('quizForm').addEventListener('submit', async function(e)
     err.style.display='block'; return;
   }
   const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='جارٍ الإرسال...';
-  let saveMsg='وضع تجريبي: لم تُحفظ النتيجة.', saved=demo;
-  async function saveResult(){
-    // مهلة 8 ثوانٍ لكل محاولة، وإعادة تلقائية واحدة عند فشل الشبكة
-    for(let attempt=0; attempt<2; attempt++){
-      try{
-        const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),8000);
-        const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/results',{
-          method:'POST', signal:ctrl.signal,
-          headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,
-                   'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Prefer':'return=minimal'},
-          body:JSON.stringify({name:name,score:score,total:QUESTIONS.length})
-        });
-        clearTimeout(timer);
-        if(res.ok) return true;
-        if(res.status<500) return false; // خطأ من الطلب نفسه، الإعادة لن تنفع
-      }catch(_){ /* فشل شبكة أو انتهت المهلة: جرّب مرة أخرى */ }
-    }
-    return false;
-  }
+  let saveMsg='وضع تجريبي: لم تُحفظ النتيجة.';
   if(!demo){
-    saved=await saveResult();
-    saveMsg = saved ? 'حُفظت نتيجتك بنجاح.' : 'ظهرت درجتك لكن تعذّر حفظها. اضغط «إعادة إرسال النتيجة».';
-    const retryBtn=document.getElementById('retrySave');
-    retryBtn.style.display = saved ? 'none' : 'block';
-    retryBtn.onclick=async function(){
-      retryBtn.disabled=true; retryBtn.textContent='جارٍ الإرسال...';
-      const ok=await saveResult();
-      document.getElementById('rSave').textContent = ok ? 'حُفظت نتيجتك بنجاح.' : 'ما زال الحفظ متعذراً، تحقق من الاتصال ثم أعد المحاولة.';
-      retryBtn.style.display = ok ? 'none' : 'block';
-      retryBtn.disabled=false; retryBtn.textContent='إعادة إرسال النتيجة';
-    };
+    try{
+      const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/results',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,
+                 'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Prefer':'return=minimal'},
+        body:JSON.stringify({name:name,score:score,total:QUESTIONS.length})
+      });
+      saveMsg = res.ok ? 'حُفظت نتيجتك بنجاح.' : 'ظهرت درجتك لكن تعذّر حفظها، أخبر معلمك.';
+    }catch(_){ saveMsg='ظهرت درجتك لكن تعذّر حفظها، تحقق من الاتصال وأخبر معلمك.'; }
   }
   document.getElementById('quizForm').style.display='none';
   const r=document.getElementById('result'); r.style.display='block';

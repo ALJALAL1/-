@@ -7,7 +7,19 @@
 <meta name="apple-mobile-web-app-title" content="عمدة الأحكام">
 <link rel="manifest" href="manifest.webmanifest">
 <title>مرافق عمدة الأحكام</title>
-<script>try{var t=localStorage.getItem('umdat_theme_v1');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="description" content="موقع يساعدك على حفظ متن عمدة الأحكام ومتابعة تقدمك: ٤١٤ حديثًا مشكّلة، وتسميع غيبًا بالميكروفون مع تصحيح كلمةً كلمة.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="مرافق عمدة الأحكام">
+<meta property="og:description" content="حفظ وتسميع ٤١٤ حديثًا مشكّلة، مع تصحيح كلمةً كلمة ومتابعة التقدم.">
+<meta property="og:url" content="https://aljalal1.github.io/-/">
+<meta property="og:image" content="https://aljalal1.github.io/-/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+(function(){try{var t=localStorage.getItem('umdat_theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+function toggleTheme(){var d=document.documentElement;var t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);try{localStorage.setItem('umdat_theme',t);}catch(e){}var b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الداكن';}
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themeBtn');if(b&&document.documentElement.getAttribute('data-theme')==='dark')b.textContent='☀️ الوضع الفاتح';});
+</script>
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#17231f;--muted:#718078;--green:#176b50;--pale:#e5f1eb;--line:#e5eae6;--gold:#a47725;--red:#b64d4d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Tahoma,Arial,sans-serif}
@@ -48,30 +60,30 @@ label{font-size:13px;font-weight:700;display:block;margin-top:12px}
 .ts-score{font-size:19px;font-weight:800;color:var(--green)}
 button:disabled{opacity:.45;cursor:default}
 #ts-mic{width:100%;margin-top:12px;font-size:16px;padding:15px}
-#ts-transcript{min-height:24px;line-height:1.9;font-size:15px}
+#ts-transcript{line-height:1.9;font-size:16px;resize:vertical}
+#ts-transcript[readonly]{background:#f7faf7;color:var(--muted)}
 
 /* الوضع الداكن */
-:root{color-scheme:light}
-html[data-theme="dark"]{color-scheme:dark;--bg:#0d1512;--card:#16211c;--ink:#e8f0eb;--muted:#9db3a8;--green:#2e9e74;--pale:#1d3329;--line:#26362e;--gold:#d9a94a;--red:#e07a7a}
-html[data-theme="dark"] .card{box-shadow:none}
-html[data-theme="dark"] .track{background:#24352c}
-html[data-theme="dark"] .assistant{background:#152a20;border-color:#234434}
-html[data-theme="dark"] button.secondary{background:#1d2b24}
-html[data-theme="dark"] button.danger{background:#35201f}
+html[data-theme="dark"]{--bg:#0d1512;--card:#16211c;--ink:#e8f0ea;--muted:#9db3a7;--green:#2ea87c;--pale:#1d3329;--line:#26362e;--gold:#d9a94f;--red:#e07a7a;color-scheme:dark}
+html[data-theme="dark"] header{background:linear-gradient(135deg,#08120e,#123528)}
+html[data-theme="dark"] .track{background:#22332b}
+html[data-theme="dark"] .assistant{background:#173026;border-color:#24473a}
+html[data-theme="dark"] button.secondary{background:#1d2c25}
+html[data-theme="dark"] button.danger{background:#3a1f1f}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#101a15}
-html[data-theme="dark"] .tabs{background:#101a15f2}
-html[data-theme="dark"] .hnum{background:#16211c}
-html[data-theme="dark"] .hnum.done{background:#173b2a;border-color:#2e6b4e;color:#8fe0ba}
-html[data-theme="dark"] .hnum.weak{background:#3a2d14;border-color:#6b551f;color:#f0c877}
-html[data-theme="dark"] .pill{background:#1d2b24}
+html[data-theme="dark"] .tabs{background:#101a15f0}
+html[data-theme="dark"] .hnum{background:#1a2821}
+html[data-theme="dark"] .hnum.done{background:#173d2c;border-color:#256b4c;color:#7fd6ae}
+html[data-theme="dark"] .hnum.weak{background:#3d2f14;border-color:#6b551f;color:#e8c37a}
+html[data-theme="dark"] .pill{background:#1d2c25}
 html[data-theme="dark"] .ts-matn{background:#101a15}
-html[data-theme="dark"] .ts-extra{color:#ffb25e;background:#3a2d14}
-.theme-btn{background:#ffffff20;color:white;border:1px solid #ffffff33;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700}
-.top-actions{display:flex;gap:7px;align-items:center}
+html[data-theme="dark"] .ts-extra{background:#3d2f14;color:#e8c37a}
+html[data-theme="dark"] #ts-transcript[readonly]{background:#131f19}
+#themeBtn{background:#ffffff20;color:white;padding:7px 12px;border-radius:20px;font-size:12px}
 </style>
 </head>
 <body>
-<header><div class="top"><strong>📚 مرافق عمدة الأحكام</strong><span class="top-actions"><button class="theme-btn" id="themeBtn" type="button" aria-pressed="false">🌙 الوضع الداكن</button><span class="tag">خطة الإتقان</span></span></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
+<header><div class="top"><strong>📚 مرافق عمدة الأحكام</strong><span class="tag">خطة الإتقان</span><button id="themeBtn" onclick="toggleTheme()">🌙 الوضع الداكن</button></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ جديد، مراجعة، وتسميع حتى 5 شوال بإذن الله.</p></header>
 <main>
 <div id="home" class="page active">
  <div class="grid">
@@ -126,14 +138,15 @@ html[data-theme="dark"] .ts-extra{color:#ffb25e;background:#3a2d14}
  <p class="note" id="ts-hint"></p>
  <button id="ts-mic">🎙 ابدأ التسميع</button>
  <p class="note" id="ts-status"></p>
- <div id="ts-transcript"></div>
- <label>أو اكتب تسميعك هنا</label><textarea id="ts-typed" rows="3" placeholder="اكتب الحديث كما حفظته، بلا تشكيل…"></textarea>
- <div class="actions"><button id="ts-check">صحّح</button></div>
+ <label for="ts-transcript">نص تسميعك (قابل للتعديل)</label>
+ <textarea id="ts-transcript" rows="4" placeholder="سيظهر كلامك هنا بعد التسميع بالميكروفون. يمكنك تعديله: احذف كلمة، أو أضف كلمة لم تُسمَع، أو اكتب تسميعك بنفسك…"></textarea>
+ <p class="note">بعد ما تعدّل النص اضغط «صحّح النص»، ثم سجّله منجزًا متقنًا أو يحتاج مراجعة.</p>
+ <div class="actions"><button id="ts-check">✓ صحّح النص</button><button class="secondary" id="ts-clear">مسح النص</button></div>
  <div id="ts-result" style="display:none">
   <section style="margin-top:14px"><div class="ts-score" id="ts-score"></div>
   <div class="ts-matn" id="ts-corrected"></div>
   <p class="note" id="ts-missed"></p>
-  <div class="actions"><button id="ts-mark-done">✓ سجّله متقنًا</button><button class="secondary" id="ts-mark-weak">يحتاج مراجعة</button></div>
+  <div class="actions"><button id="ts-mark-done">✓ سجّله منجزًا متقنًا</button><button class="secondary" id="ts-mark-weak">يحتاج مراجعة</button></div>
   <p class="note" id="ts-confirm"></p></section>
  </div>
  </section>
@@ -154,7 +167,7 @@ function parseNums(str){let out=[];str.split(/[,،\s]+/).filter(Boolean).forEach
 function saveDay(){let c=Number(document.getElementById('cycle').value),nums=parseNums(document.getElementById('nums').value),weak=parseNums(document.getElementById('weak').value);if(!nums.length&&!weak.length){alert('أدخل أرقام الأحاديث أولًا.');return}nums.forEach(n=>data.states[c-1][n]='done');weak.forEach(n=>data.states[c-1][n]='weak');let memo=document.getElementById('memo').value;let summary=`الدورة ${c}: تم تسجيل ${nums.length} حديثًا، و${weak.length} حديثًا للمراجعة. ${memo}`;data.logs.push({date:new Date().toLocaleDateString('ar-SA'),summary,cycle:c,nums,weak});persist();clearForm();alert('تم حفظ إنجازك على هذا الجهاز.')}
 function clearForm(){['nums','weak','memo'].forEach(id=>document.getElementById(id).value='')}
 function renderHadiths(){let c=Number(document.getElementById('browseCycle').value),s=data.states[c-1],el=document.getElementById('hadithList');el.innerHTML='';for(let i=1;i<=414;i++){let b=document.createElement('button');b.className='hnum '+(s[i]==='done'?'done':s[i]==='weak'?'weak':'');b.textContent=i;b.title='اضغط لتغيير الحالة';b.onclick=()=>{let v=s[i];s[i]=v==='done'?'weak':v==='weak'?undefined:'done';persist();renderHadiths()};el.appendChild(b)}}
-function renderHistory(){document.getElementById('deadline').value=data.deadline;document.getElementById('target').value=data.target;let el=document.getElementById('historyList');el.innerHTML=data.logs.length?(data.logs.length>20?'<div class="note">يُعرض آخر 20 سجلاً من '+data.logs.length+'.</div>':''): 'لا توجد سجلات بعد.';[...data.logs].reverse().slice(0,20).forEach(l=>{let d=document.createElement('div');d.style.padding='10px 0';d.style.borderBottom='1px solid #e5eae6';d.textContent=l.date+' · '+l.summary;el.appendChild(d)})}
+function renderHistory(){document.getElementById('deadline').value=data.deadline;document.getElementById('target').value=data.target;let el=document.getElementById('historyList');el.innerHTML=data.logs.length?'': 'لا توجد سجلات بعد.';[...data.logs].reverse().forEach(l=>{let d=document.createElement('div');d.style.padding='10px 0';d.style.borderBottom='1px solid #e5eae6';d.textContent=l.date+' · '+l.summary;el.appendChild(d)})}
 document.getElementById('deadline').addEventListener('change',e=>{data.deadline=e.target.value;persist()});document.getElementById('target').addEventListener('change',e=>{data.target=Number(e.target.value)||11;persist()});
 function exportData(){let stamp=new Date().toISOString().slice(0,10),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='umdat-backup-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);alert('تم تنزيل النسخة الاحتياطية. احتفظ بالملف في مكان آمن.')}
 function importData(e){let f=e.target.files[0];e.target.value='';if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.states)||d.states.length!==3||!Array.isArray(d.logs))throw 0;if(!confirm('استعادة النسخة ستحل محل تقدمك الحالي على هذا الجهاز. هل أنت متأكد؟'))return;data={states:d.states,logs:d.logs,deadline:d.deadline||'5 شوال',target:Number(d.target)||11};persist();renderHistory();alert('تمت استعادة النسخة الاحتياطية بنجاح.')}catch{alert('الملف غير صالح، اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.')}};r.readAsText(f)}
@@ -167,12 +180,4 @@ async function toggleNotifications(){let st=notifState();if(st.enabled){st.enabl
 function scheduleReminder(){clearTimeout(notifTimer);let st=notifState();if(!st.enabled)return;let wait=Math.max(0,(st.last+2*60*60*1000)-Date.now());notifTimer=setTimeout(()=>sendReminder(false),wait)}
 async function sendReminder(test){if(!('Notification'in window)||Notification.permission!=='granted'){if(test)alert('فعّل التنبيهات أولاً واسمح بالإشعارات.');return}let c=Number(document.getElementById('cycle')?.value||1),x=counts(c),body='سجّل ما حفظته اليوم من عمدة الأحكام. أنجزت '+x.done+' من 414 حديثاً في الدورة '+c+'، والمتبقي '+x.remain+'.';let opts={body,icon:'./manifest.webmanifest',tag:'umdat-reminder',renotify:true};try{let reg=await navigator.serviceWorker.ready;await reg.showNotification('مرافق عمدة الأحكام',opts)}catch{new Notification('مرافق عمدة الأحكام',opts)}if(!test){let st=notifState();st.last=Date.now();saveNotif(st);scheduleReminder()}}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();updateNotifUI();scheduleReminder();
-</script>
-<script>
-(function(){var btn=document.getElementById('themeBtn');function apply(t){document.documentElement.dataset.theme=t;btn.textContent=t==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الداكن';btn.setAttribute('aria-pressed',t==='dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#0d1512':'#102c26'}apply(document.documentElement.dataset.theme==='dark'?'dark':'light');btn.addEventListener('click',function(){var t=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('umdat_theme_v1',t)}catch(e){}apply(t)})})();
-</script><script>
-/* سجل أخطاء محلي خفيف: آخر 20 خطأ على الجهاز فقط، يُعرض في صفحة الصحة */
-(function(){function log(m){try{var k='umdat_errors_v1',a=JSON.parse(localStorage.getItem(k)||'[]');a.push({t:new Date().toISOString(),m:String(m).slice(0,200)});localStorage.setItem(k,JSON.stringify(a.slice(-20)))}catch(e){}}
-window.addEventListener('error',function(e){log(e.message||'error')});
-window.addEventListener('unhandledrejection',function(e){log((e.reason&&e.reason.message)||e.reason||'rejection')});})();
 </script><script src="tasmee.js"></script></body></html>
