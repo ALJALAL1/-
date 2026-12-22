@@ -5,7 +5,11 @@
 create extension if not exists pgcrypto;
 
 -- التحقق من شكل حالات الأحاديث: مفاتيح 1..414 وقيم done/weak فقط.
-create or replace function public.umdat_valid_states(value jsonb)
+-- ملاحظة إصلاح (2026-12-22): اسم المعامل كان value فيتعارض مع عمود jsonb_each
+-- المسمى value أيضًا، فتقع الدالة في الاستثناء وترجع false لكل الحالات،
+-- فيُرفض كل حفظ للتقدم بقيد user_progress_states_valid. أعد تشغيل هذا
+-- الملف في SQL Editor لتحديث الدالة؛ بقية الملف آمنة لإعادة التشغيل.
+create or replace function public.umdat_valid_states(p_states jsonb)
 returns boolean
 language plpgsql
 immutable
@@ -13,16 +17,16 @@ as $$
 declare
   item record;
 begin
-  if value is null or jsonb_typeof(value) <> 'object' then
+  if p_states is null or jsonb_typeof(p_states) <> 'object' then
     return false;
   end if;
-  for item in select key, value as state from jsonb_each(value)
+  for item in select e.key as k, e.value as v from jsonb_each(p_states) as e
   loop
-    if item.key !~ '^[0-9]+$'
-       or item.key::integer < 1
-       or item.key::integer > 414
-       or jsonb_typeof(item.state) <> 'string'
-       or (item.state #>> '{}') not in ('done', 'weak') then
+    if item.k !~ '^[0-9]+$'
+       or item.k::integer < 1
+       or item.k::integer > 414
+       or jsonb_typeof(item.v) <> 'string'
+       or (item.v #>> '{}') not in ('done', 'weak') then
       return false;
     end if;
   end loop;
