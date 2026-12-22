@@ -256,24 +256,21 @@
     if (!current) return;
     var confirm = el('ts-confirm');
     try {
-      if (typeof data === 'undefined' || !data || !Array.isArray(data.states)) throw new Error('no tracker');
-      var cycleEl = el('cycle');
-      var cycle = Math.max(1, Math.min(3, Number(cycleEl && cycleEl.value) || 1));
+      if (typeof data === 'undefined' || !data || !data.states || Array.isArray(data.states)) throw new Error('no tracker');
       var markFrom = chapterMode ? chapterMode.from : current.n;
       var markTo = chapterMode ? chapterMode.to : current.n;
-      for (var mi = markFrom; mi <= markTo; mi++) data.states[cycle - 1][mi] = state;
+      for (var mi = markFrom; mi <= markTo; mi++) data.states[mi] = state;
       var saved = typeof persist === 'function' ? persist() : true;
       if (saved === false) {
         if (confirm) confirm.textContent = 'سُجّل مؤقتًا لكن تعذّر الحفظ على هذا الجهاز. نزّل نسخة احتياطية من السجل والإعدادات.';
         return;
       }
       /* شبكة الأحاديث تُبنى عند فتح تبويبها، فلا حاجة لإعادة بنائها هنا وفقدان التركيز */
-      var names = ['الأولى', 'الثانية', 'الثالثة'];
       if (confirm) {
         var what = chapterMode ? ('الباب كاملًا (الأحاديث ' + chapterMode.from + '–' + chapterMode.to + ')') : ('الحديث ' + current.n);
         confirm.textContent = state === 'done'
-          ? 'سُجّل ' + what + ' متقنًا في الدورة ' + names[cycle - 1] + '.'
-          : 'سُجّل ' + what + ' «يحتاج مراجعة» في الدورة ' + names[cycle - 1] + '.';
+          ? 'سُجّل ' + what + ' متقنًا.'
+          : 'سُجّل ' + what + ' «يحتاج مراجعة».';
       }
     } catch (e) {
       if (confirm) confirm.textContent = 'تعذّر التسجيل في المُتتبِّع، سجّله يدويًا من تبويب الأحاديث.';

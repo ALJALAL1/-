@@ -1,13 +1,15 @@
 /* مرافق عمدة الأحكام — Service Worker
    يخزّن قشرة التطبيق فقط، والردود الناجحة فقط، مع بديل دون اتصال للتنقّل. */
-const CACHE = 'umdat-app-v14';
+const CACHE = 'umdat-app-v17';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './tasmee.js',
   './hadiths.json',
-  './icon.svg'
+  './icon.svg',
+  './og-image.png',
+  './name-gate.js'
 ];
 const SHELL_PATHS = new Set(SHELL.map(function (p) { return new URL(p, self.registration.scope).pathname; }));
 
