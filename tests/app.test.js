@@ -25,13 +25,18 @@ assert(auth.includes("'Content-Profile':'public'") && auth.includes("'Accept-Pro
 assert(auth.includes('/auth/v1/signup') && auth.includes('grant_type=password') && auth.includes('/auth/v1/recover'));
 assert(auth.includes('/rest/v1/user_progress') && auth.includes('/rest/v1/feedback') && auth.includes('/rest/v1/visits'));
 assert(auth.includes("'مرحبًا، '+name"));
-assert(sw.includes('umdat-app-v22'));
-// PR9 بصيغة إسلام الأصلية بقرار المستخدم: سماع الحديث بصوت الجهاز دون يوتيوب، ولا تسميع باب كامل
-assert(!tasmee.includes('youtube-nocookie') && !index.includes('youtube') && !tasmee.includes('القاسم'));
-assert(tasmee.includes('speechSynthesis') && tasmee.includes('SpeechSynthesisUtterance(current.text)'));
-assert(index.includes('سماع الحديث') && index.includes('id="ts-listen-play"') && index.includes('id="ts-listen-rate"') && index.includes('ليست تسجيلًا بشريًا'));
+assert(sw.includes('umdat-app-v23'));
+// إصلاح 1.1.1: لا قراءة آلية ولا يوتيوب؛ سماع بشري بمقاطع مأذونة فقط، وبطاقات لا تخرج عن الشاشة
+assert(!tasmee.includes('youtube-nocookie') && !index.includes('youtube'));
+assert(!tasmee.includes('speechSynthesis') && !index.includes('صوت جهازك'));
+assert(tasmee.includes('audio-segments.json') && tasmee.includes('playCurrentSegment') && index.includes('id="ts-audio"'));
+assert(index.includes('عبد الله الراشد') && index.includes('a-alqasim.com/books/080201alumdatufilahkaam'));
+const segments = JSON.parse(fs.readFileSync(path.join(root, 'audio-segments.json'), 'utf8'));
+assert(segments.source.permission === 'pending' && Object.keys(segments.segments).length === 0, 'لا مقاطع صوتية قبل إذن الجهة المالكة');
+assert(!sw.includes("'./audio-segments.json'"), 'مقاطع الصوت خارج كاش القشرة لتحديث فوري');
+assert(index.includes('grid-template-columns:minmax(0,1fr)') && index.includes('.ts-preview') && index.includes('min-width:0') && index.includes('overflow-x:clip'));
 assert(!index.includes('تسميع باب كامل') && !tasmee.includes('ts-chapter-start'));
-assert(index.includes('Version 1.1.0') && index.includes('id="whatsNew"') && index.includes('id="ts-search"') && index.includes('id="ts-list"'));
+assert(index.includes('Version 1.1.1') && index.includes('id="whatsNew"') && index.includes('id="ts-search"') && index.includes('id="ts-list"'));
 // أيقونات PWA: PNG في المانيفست والواجهة وقشرة التخزين
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const iconBy = src => manifest.icons.find(i => i.src === src);

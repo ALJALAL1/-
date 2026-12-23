@@ -1,6 +1,6 @@
 /* مرافق عمدة الأحكام — Service Worker
    يخزّن قشرة التطبيق فقط، والردود الناجحة فقط، مع بديل دون اتصال للتنقّل. */
-const CACHE = 'umdat-app-v22';
+const CACHE = 'umdat-app-v23';
 const SHELL = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const SHELL = [
   './apple-touch-icon.png',
   './privacy.html',
   './name-gate.js'
-];
+]; // audio-segments.json خارج القشرة عمدًا: تحديث المقاطع يصل فورًا دون رفع الكاش
 const SHELL_PATHS = new Set(SHELL.map(function (p) { return new URL(p, self.registration.scope).pathname; }));
 
 self.addEventListener('install', function (e) {

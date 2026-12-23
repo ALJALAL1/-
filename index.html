@@ -82,14 +82,15 @@ button:disabled{opacity:.45;cursor:default}
 
 
 .ts-search{display:grid;grid-template-columns:1fr;gap:8px}
-.ts-list{margin-top:14px;display:grid;gap:8px}
+.ts-list{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;max-width:100%}
+html,body{overflow-x:clip}main,section.card,.page{min-width:0;max-width:100%}
 .ts-chapter{margin:16px 2px 2px;font-size:15px;font-weight:800;color:var(--green)}
-.ts-item{width:100%;text-align:right;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ts-item{width:100%;max-width:100%;min-width:0;text-align:right;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow:hidden}
 .ts-item[aria-expanded="true"]{border-color:var(--gold);background:var(--pale)}
-.ts-item .ts-num{font-weight:800;white-space:nowrap}
-.ts-item .ts-preview{font-family:Amiri,serif;font-size:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ts-state{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:4px 8px;white-space:nowrap;background:var(--card)}
-.ts-detail{border:1px solid var(--gold);border-radius:16px;padding:14px;margin:2px 0 8px;background:var(--card)}
+.ts-item .ts-num{font-weight:800;white-space:nowrap;flex:none}
+.ts-item .ts-preview{font-family:Amiri,serif;font-size:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;min-width:0;text-align:right}
+.ts-state{flex:none;font-size:11px;border:1px solid var(--line);border-radius:20px;padding:4px 8px;white-space:nowrap;background:var(--card)}
+.ts-detail{min-width:0;max-width:100%;border:1px solid var(--gold);border-radius:16px;padding:14px;margin:2px 0 8px;background:var(--card)}
 .ts-modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
 .ts-modes button[aria-pressed="true"]{background:var(--green);color:#fff}
 .version-line{text-align:center;color:var(--muted);font-size:12px;margin:22px 0 4px}
@@ -186,7 +187,7 @@ html.auth-known #nameGate{display:none}
   </div>
 </div>
 <noscript><style>#nameGate{display:none}</style></noscript>
-<header><div class="top"><strong>مرافق عمدة الأحكام</strong><span class="tag">متابعة الحفظ · <span dir="ltr">Version 1.1.0</span></span><button id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button></div><div class="greeting" id="userGreeting" hidden></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ ومراجعة وتسميع، وتقدمك محفوظ في حسابك.</p></header>
+<header><div class="top"><strong>مرافق عمدة الأحكام</strong><span class="tag">متابعة الحفظ · <span dir="ltr">Version 1.1.1</span></span><button id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button></div><div class="greeting" id="userGreeting" hidden></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ ومراجعة وتسميع، وتقدمك محفوظ في حسابك.</p></header>
 <main>
 <div id="home" role="tabpanel" class="page active">
  <div class="grid">
@@ -258,7 +259,7 @@ html.auth-known #nameGate{display:none}
 
 <div id="tasmee" role="tabpanel" class="page">
  <section class="card"><h2 class="section-title">التسميع والتصحيح <span class="pill">حديثًا حديثًا</span></h2>
- <p class="note">اضغط الحديث الذي تريد حفظه، فينفتح تحته مباشرة خيارا السماع والتسميع. السماع قراءة صوتية لنص هذا الحديث نفسه داخل التطبيق، والتسميع غيبًا بالميكروفون أو الكتابة مع تصحيح كلمةً كلمة.</p>
+ <p class="note">اضغط الحديث الذي تريد حفظه، فينفتح تحته مباشرة خيارا السماع والتسميع. السماع بصوت قارئ بشري لهذا الحديث نفسه داخل التطبيق متى توفّر مقطعه المأذون، والتسميع غيبًا بالميكروفون أو الكتابة مع تصحيح كلمةً كلمة.</p>
  <div class="ts-search">
   <label for="ts-search">ابحث برقم الحديث أو كلمة منه</label>
   <input id="ts-search" type="search" autocomplete="off" placeholder="مثال: 12 أو إنما الأعمال">
@@ -275,10 +276,11 @@ html.auth-known #nameGate{display:none}
    <button type="button" class="secondary" id="ts-mode-recite" aria-pressed="false">تسميع الحديث</button>
   </div>
   <div id="ts-listen-panel" hidden>
-   <div class="actions"><button type="button" id="ts-listen-play">تشغيل السماع</button><button type="button" class="secondary" id="ts-listen-stop">إيقاف</button></div>
-   <label for="ts-listen-rate">سرعة القراءة</label>
-   <select id="ts-listen-rate"><option value="0.75">بطيئة</option><option value="0.9" selected>متوسطة</option><option value="1">طبيعية</option></select>
-   <p class="note">قراءة صوتية مولّدة من نص الحديث المشكّل نفسه بصوت جهازك، ليست تسجيلًا بشريًا ولا فيديو. قد يختلف نطق بعض الكلمات حسب صوت الجهاز، فاعتمد على المتن المشكّل عند الشك.</p>
+   <div class="actions"><button type="button" id="ts-listen-play">تشغيل سماع الحديث</button><button type="button" class="secondary" id="ts-listen-stop">إيقاف</button></div>
+   <label for="ts-listen-rate">سرعة السماع</label>
+   <select id="ts-listen-rate"><option value="0.75">بطيئة</option><option value="0.9">متوسطة</option><option value="1" selected>طبيعية</option></select>
+   <audio id="ts-audio" preload="none" hidden></audio>
+   <p class="note">السماع المستهدف صوت قارئ بشري: قراءة عبد الله الراشد لمتن «العمدة في الأحكام» بتحقيق الشيخ د. عبد المحسن بن محمد القاسم، مقطّعة حديثًا حديثًا داخل التطبيق. حقوق التسجيل محفوظة لأصحابها، فلا يُشغَّل داخل التطبيق إلا بعد إذن مكتوب من الجهة المالكة؛ إلى ذلك الحين اسمع من المصدر الرسمي: <a href="https://a-alqasim.com/books/080201alumdatufilahkaam/" target="_blank" rel="noopener">صفحة العمدة في موقع الشيخ القاسم</a>. لا قراءة آلية ولا فيديو يوتيوب هنا.</p>
    <p class="note" id="ts-listen-status" role="status" aria-live="polite"></p>
   </div>
   <div id="ts-recite-panel" hidden>
@@ -303,15 +305,16 @@ html.auth-known #nameGate{display:none}
  </div>
  </section>
 </div>
-<p class="version-line">مرافق عمدة الأحكام · <span dir="ltr">Version 1.1.0</span> · <button type="button" class="secondary" id="whatsNewOpen" style="padding:6px 12px;min-height:36px">أبرز التحديثات</button></p>
+<p class="version-line">مرافق عمدة الأحكام · <span dir="ltr">Version 1.1.1</span> · <button type="button" class="secondary" id="whatsNewOpen" style="padding:6px 12px;min-height:36px">أبرز التحديثات</button></p>
 </main>
 <div id="whatsNew" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle" hidden>
  <div class="wn-card">
-  <span class="pill"><span dir="ltr">Version 1.1.0</span></span>
+  <span class="pill"><span dir="ltr">Version 1.1.1</span></span>
   <h2 id="whatsNewTitle">أبرز التحديثات</h2>
   <ul>
    <li>التسميع صار حديثًا حديثًا: اضغط الحديث فينفتح تحته السماع والتسميع.</li>
-   <li>سماع نص الحديث نفسه داخل التطبيق دون فيديو يوتيوب.</li>
+   <li>أُصلح خروج بطاقات الأحاديث خارج الشاشة يسارًا على الجوال.</li>
+   <li>أُزيلت القراءة الآلية؛ سماع الحديث بصوت قارئ بشري يُفعَّل بعد إذن الجهة المالكة للتسجيل، والمصدر الرسمي مربوط في لوحة السماع.</li>
    <li>بحث سريع برقم الحديث أو كلمة منه، وتصفية حسب الباب.</li>
    <li>رقم الإصدار ظاهر أعلى الصفحة وأسفلها.</li>
   </ul>
@@ -654,7 +657,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 render();updateNotifUI();scheduleReminder();
 if(loadWarning)announce(loadWarning);
 </script><script>
-(function(){var V='1.1.0',K='umdat_seen_version';function show(){var m=document.getElementById('whatsNew');if(m){m.hidden=false;var b=document.getElementById('whatsNewClose');if(b)b.focus();}}
+(function(){var V='1.1.1',K='umdat_seen_version';function show(){var m=document.getElementById('whatsNew');if(m){m.hidden=false;var b=document.getElementById('whatsNewClose');if(b)b.focus();}}
 function hide(){var m=document.getElementById('whatsNew');if(m)m.hidden=true;try{localStorage.setItem(K,V);}catch(e){}}
 document.addEventListener('DOMContentLoaded',function(){var seen=null;try{seen=localStorage.getItem(K);}catch(e){}
 if(seen!==V){var tries=0;var iv=setInterval(function(){tries++;var g=document.getElementById('nameGate');var gateOpen=g&&!g.hidden&&!document.documentElement.classList.contains('auth-known');if(!gateOpen||tries>120){clearInterval(iv);if(!gateOpen)show();}},500);}

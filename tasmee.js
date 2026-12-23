@@ -489,55 +489,97 @@
     });
   }
 
-  /* سماع الحديث نفسه: قراءة صوتية مولّدة من نص الحديث المشكّل بصوت الجهاز
-     (speechSynthesis) — لا فيديو يوتيوب ولا تسجيل بشري، ويُعلن ذلك للطالب في الواجهة. */
+  /* سماع الحديث بصوت قارئ بشري، لا قراءة آلية ولا يوتيوب.
+     المقاطع تأتي من audio-segments.json: لكل حديث {url,start,end} بالثواني
+     داخل ملف التسجيل الكامل المأذون باستخدامه. الملف فارغ عمدًا حتى يصل
+     إذن مكتوب من الجهة المالكة لحقوق التسجيل (انظر AUDIO-PERMISSION.md)؛
+     قبل ذلك يعرض التطبيق رابط المصدر الرسمي ولا يشغّل صوتًا منسوخًا. */
+  var audioSegments = null, audioSegmentsLoading = null, audioEndAt = null;
+  function loadAudioSegments() {
+    if (audioSegments) return Promise.resolve(audioSegments);
+    if (audioSegmentsLoading) return audioSegmentsLoading;
+    audioSegmentsLoading = fetch('audio-segments.json', { cache: 'no-cache' })
+      .then(function (res) { if (!res.ok) throw new Error('segments'); return res.json(); })
+      .then(function (data) { audioSegments = (data && data.segments) || {}; return audioSegments; })
+      .catch(function () { audioSegments = {}; return audioSegments; });
+    return audioSegmentsLoading;
+  }
   function stopSpeaking() {
-    speaking = false;
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    speaking = false; audioEndAt = null;
+    var audio = el('ts-audio');
+    if (audio) { try { audio.pause(); } catch (e) {} }
     var btn = el('ts-listen-play');
-    if (btn) btn.textContent = 'تشغيل السماع';
+    if (btn) btn.textContent = 'تشغيل سماع الحديث';
   }
-  function arabicVoice() {
-    try {
-      var voices = window.speechSynthesis.getVoices() || [];
-      for (var i = 0; i < voices.length; i++) {
-        if (/^ar/i.test(voices[i].lang || '')) return voices[i];
-      }
-    } catch (e) {}
-    return null;
-  }
-  function speakCurrent() {
+  function playCurrentSegment() {
     var status = el('ts-listen-status');
     if (!current) return;
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
-      if (status) status.textContent = 'جهازك لا يدعم القراءة الصوتية. اقرأ المتن المشكّل أعلاه بصوتك.';
-      return;
-    }
     if (speaking) { stopSpeaking(); if (status) status.textContent = 'أُوقف السماع.'; return; }
     stopRecognition(true);
-    var u = new SpeechSynthesisUtterance(current.text);
-    u.lang = 'ar-SA';
-    var voice = arabicVoice();
-    if (voice) u.voice = voice;
-    var rate = Number((el('ts-listen-rate') || {}).value) || 0.9;
-    u.rate = Math.max(0.5, Math.min(1.2, rate));
-    speaking = true;
-    var btn = el('ts-listen-play');
-    if (btn) btn.textContent = 'إيقاف السماع';
-    if (status) status.textContent = 'جارٍ سماع الحديث ' + current.n + '…';
-    u.onend = function () { speaking = false; if (btn) btn.textContent = 'تشغيل السماع'; if (status) status.textContent = 'انتهى سماع الحديث ' + current.n + '.'; };
-    u.onerror = function () { speaking = false; if (btn) btn.textContent = 'تشغيل السماع'; if (status) status.textContent = 'تعذّر تشغيل القراءة الصوتية على هذا الجهاز.'; };
-    try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }
-    catch (e) { speaking = false; if (status) status.textContent = 'تعذّر تشغيل القراءة الصوتية على هذا الجهاز.'; }
+    var n = current.n;
+    if (status) status.textContent = 'جارٍ تجهيز سماع الحديث ' + n + '…';
+    loadAudioSegments().then(function (segments) {
+      if (!current || current.n !== n) return;
+      var seg = segments[String(n)];
+      var audio = el('ts-audio');
+      if (!seg || !seg.url || !audio) {
+        if (status) status.textContent = 'مقطع هذا الحديث بصوت القارئ البشري لم يُفعَّل بعد؛ بانتظار إذن الجهة المالكة للتسجيل. اسمع الآن من رابط المصدر الرسمي أعلاه.';
+        return;
+      }
+      var rate = Number((el('ts-listen-rate') || {}).value) || 1;
+      audioEndAt = (typeof seg.end === 'number' && seg.end > (seg.start || 0)) ? seg.end : null;
+      if (audio.getAttribute('src') !== seg.url) audio.setAttribute('src', seg.url);
+      audio.playbackRate = Math.max(0.5, Math.min(1.5, rate));
+      var begin = function () {
+        var startAt = seg.start || 0, played = false;
+        var doPlay = function () {
+          if (played) return; played = true;
+          audio.play().then(function () {
+          speaking = true;
+          var btn = el('ts-listen-play');
+          if (btn) btn.textContent = 'إيقاف السماع';
+          if (status) status.textContent = 'جارٍ سماع الحديث ' + n + ' بصوت القارئ…';
+          }).catch(function () {
+            speaking = false;
+            if (status) status.textContent = 'تعذّر تشغيل مقطع الحديث. تحقق من الاتصال وحاول مرة أخرى.';
+          });
+        };
+        if (startAt > 0 && Math.abs(audio.currentTime - startAt) > 0.25) {
+          audio.addEventListener('seeked', doPlay, { once: true });
+          setTimeout(doPlay, 1500);
+          try { audio.currentTime = startAt; } catch (e) { doPlay(); }
+        } else doPlay();
+      };
+      if (audio.readyState >= 1) begin();
+      else {
+        audio.addEventListener('canplay', begin, { once: true });
+        audio.load();
+      }
+    });
   }
   function setupListen() {
-    var play = el('ts-listen-play'), stop = el('ts-listen-stop');
-    if (play) play.addEventListener('click', speakCurrent);
+    var play = el('ts-listen-play'), stop = el('ts-listen-stop'), audio = el('ts-audio');
+    if (play) play.addEventListener('click', playCurrentSegment);
     if (stop) stop.addEventListener('click', function () { stopSpeaking(); var st = el('ts-listen-status'); if (st) st.textContent = 'أُوقف السماع.'; });
+    if (audio) {
+      audio.addEventListener('timeupdate', function () {
+        if (audioEndAt !== null && audio.currentTime >= audioEndAt) {
+          stopSpeaking();
+          var st = el('ts-listen-status');
+          if (st && current) st.textContent = 'انتهى سماع الحديث ' + current.n + '.';
+        }
+      });
+      audio.addEventListener('ended', function () { stopSpeaking(); });
+      audio.addEventListener('error', function () {
+        if (!speaking) return;
+        stopSpeaking();
+        var st = el('ts-listen-status');
+        if (st) st.textContent = 'تعذّر تحميل مقطع الحديث من مصدره.';
+      });
+    }
     var bl = el('ts-mode-listen'), br = el('ts-mode-recite');
     if (bl) bl.addEventListener('click', function () { setMode('listen'); });
     if (br) br.addEventListener('click', function () { setMode('recite'); });
-    try { if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () {}; } catch (e) {}
   }
 
   function init() {
