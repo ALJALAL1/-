@@ -99,9 +99,10 @@
   var fatalError = false;    // خطأ يمنع إعادة التشغيل التلقائي
   var emptyRestarts = 0;     // جلسات متتالية بلا كلام (لمنع حلقات إعادة التشغيل)
   var restartTimer = null;
-  var pendingStart = false;  // بدء جلسة جديدة بعد انتهاء جلسة ملغاة (تسميع باب)
+  var pendingStart = false;
   var finalText = '';
-  var chapterMode = null;    // تسميع باب كامل {from, to, name} أو null
+  var openN = null;          // الحديث المفتوح حاليًا في القائمة
+  
 
   function el(id) { return document.getElementById(id); }
   function esc(s) {
@@ -157,14 +158,13 @@
         if (!Array.isArray(data) || !data.length || !data[0] || typeof data[0].text !== 'string') throw new Error('bad data');
         hadiths = data;
         loading = false;
-        buildSelector();
-        buildChapterSelector();
-        selectHadith(1);
+        buildChapterFilter();
+        buildList();
         setStatus('');
       })
       .catch(function () {
         loading = false;
-        var box = el('ts-matn');
+        var box = el('ts-list-status');
         if (box) {
           box.innerHTML = '<span class="ts-miss">تعذّر تحميل متن الأحاديث. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.</span>' +
             '<div class="actions"><button type="button" class="secondary" id="ts-retry-load">إعادة المحاولة</button></div>';
@@ -175,35 +175,93 @@
       });
   }
 
-  function buildSelector() {
-    var sel = el('ts-select');
-    if (!sel) return;
-    sel.innerHTML = '';
-    var group = null, lastChapter = null;
+  function stateLabel(n) {
+    try {
+      var st = (typeof data !== 'undefined' && data && data.states) ? data.states[n] : null;
+      return st === 'done' ? 'متقن' : st === 'weak' ? 'يحتاج مراجعة' : 'غير محفوظ';
+    } catch (e) { return 'غير محفوظ'; }
+  }
+  function preview(text) {
+    var words = String(text || '').split(/\s+/).slice(0, 7).join(' ');
+    return words + '…';
+  }
+  function buildChapterFilter() {
+    var sel = el('ts-chapter-filter');
+    if (!sel || !hadiths) return;
+    var seen = {};
     hadiths.forEach(function (h) {
-      if (h.chapter !== lastChapter) {
-        group = document.createElement('optgroup');
-        group.label = h.chapter;
-        sel.appendChild(group);
-        lastChapter = h.chapter;
-      }
+      if (seen[h.chapter]) return;
+      seen[h.chapter] = true;
       var opt = document.createElement('option');
-      opt.value = h.n;
-      opt.textContent = 'الحديث ' + h.n;
-      group.appendChild(opt);
+      opt.value = h.chapter; opt.textContent = h.chapter;
+      sel.appendChild(opt);
     });
   }
-
+  function buildList() {
+    var list = el('ts-list');
+    if (!list || !hadiths) return;
+    var q = normalizeWord(normalizeDigits((el('ts-search') || {}).value || ''));
+    var qRaw = normalizeDigits(((el('ts-search') || {}).value || '').trim());
+    var chapter = (el('ts-chapter-filter') || {}).value || '';
+    var parked = el('ts-detail');
+    if (parked && parked.parentNode === list) list.parentNode.appendChild(parked);
+    list.innerHTML = '';
+    var lastChapter = null, shown = 0;
+    hadiths.forEach(function (h) {
+      if (chapter && h.chapter !== chapter) return;
+      if (qRaw && String(h.n) !== qRaw && normalizeWord(h.text).indexOf(q) === -1) return;
+      if (h.chapter !== lastChapter) {
+        var head = document.createElement('div');
+        head.className = 'ts-chapter'; head.textContent = h.chapter;
+        list.appendChild(head); lastChapter = h.chapter;
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'ts-item';
+      btn.id = 'ts-item-' + h.n;
+      btn.setAttribute('aria-expanded', openN === h.n ? 'true' : 'false');
+      btn.setAttribute('aria-label', 'الحديث ' + h.n + '، ' + stateLabel(h.n));
+      btn.innerHTML = '<span class="ts-num">الحديث ' + h.n + '</span>' +
+        '<span class="ts-preview">' + esc(preview(h.text)) + '</span>' +
+        '<span class="ts-state">' + esc(stateLabel(h.n)) + '</span>';
+      btn.addEventListener('click', function () { toggleHadith(h.n); });
+      list.appendChild(btn);
+      shown++;
+      if (openN === h.n) {
+        var detail = el('ts-detail');
+        if (detail) list.appendChild(detail);
+      }
+    });
+    var status = el('ts-list-status');
+    if (status) status.textContent = shown ? ('يظهر ' + shown + ' حديثًا. اضغط أي حديث لفتح السماع والتسميع تحته.') : 'لا حديث يطابق بحثك. جرّب رقمًا أو كلمة أخرى.';
+  }
+  function toggleHadith(n) {
+    if (openN === n) { closeDetail(); return; }
+    selectHadith(n);
+  }
+  function closeDetail() {
+    stopRecognition(true); closeListen();
+    openN = null; current = null;
+    var detail = el('ts-detail'); if (detail) detail.hidden = true;
+    buildList();
+  }
+  function setMode(mode) {
+    var listen = el('ts-listen-panel'), recite = el('ts-recite-panel');
+    var bl = el('ts-mode-listen'), br = el('ts-mode-recite');
+    if (listen) listen.hidden = mode !== 'listen';
+    if (recite) recite.hidden = mode !== 'recite';
+    if (bl) bl.setAttribute('aria-pressed', mode === 'listen' ? 'true' : 'false');
+    if (br) br.setAttribute('aria-pressed', mode === 'recite' ? 'true' : 'false');
+    if (mode !== 'listen') closeListen();
+    if (mode !== 'recite') stopRecognition(true);
+  }
   function selectHadith(n) {
     if (!hadiths) return;
-    stopRecognition(true);
+    stopRecognition(true); closeListen();
     n = Math.max(1, Math.min(hadiths.length, Number(normalizeDigits(n)) || 1));
-    chapterMode = null;
+    openN = n;
     current = hadiths[n - 1];
     hintIndex = 0;
     finalText = '';
-    var sel = el('ts-select'); if (sel) sel.value = String(n);
-    var jump = el('ts-jump'); if (jump) jump.value = n;
     var title = el('ts-title');
     if (title) title.textContent = current.chapter + ' · الحديث ' + current.n + ' من ' + hadiths.length;
     var matn = el('ts-matn');
@@ -219,7 +277,12 @@
     var prev = el('ts-prev'), next = el('ts-next');
     if (prev) prev.disabled = n <= 1;
     if (next) next.disabled = n >= hadiths.length;
-    if (typeof closeListen === 'function') closeListen();
+    var detail = el('ts-detail'); if (detail) detail.hidden = false;
+    setMode(null);
+    closeListen();
+    buildList();
+    var item = el('ts-item-' + n);
+    if (item && item.scrollIntoView) item.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   /* التصحيح وعرض النتيجة */
@@ -258,9 +321,7 @@
     var confirm = el('ts-confirm');
     try {
       if (typeof data === 'undefined' || !data || !data.states || Array.isArray(data.states)) throw new Error('no tracker');
-      var markFrom = chapterMode ? chapterMode.from : current.n;
-      var markTo = chapterMode ? chapterMode.to : current.n;
-      for (var mi = markFrom; mi <= markTo; mi++) { if (window.UmdatProgress && window.UmdatProgress.touchState) window.UmdatProgress.touchState(mi, state); else data.states[mi] = state; }
+      if (window.UmdatProgress && window.UmdatProgress.touchState) window.UmdatProgress.touchState(current.n, state); else data.states[current.n] = state;
       var saved = typeof persist === 'function' ? persist() : true;
       if (saved === false) {
         if (confirm) confirm.textContent = 'سُجّل مؤقتًا لكن تعذّر الحفظ على هذا الجهاز. نزّل نسخة احتياطية من السجل والإعدادات.';
@@ -268,7 +329,7 @@
       }
       /* شبكة الأحاديث تُبنى عند فتح تبويبها، فلا حاجة لإعادة بنائها هنا وفقدان التركيز */
       if (confirm) {
-        var what = chapterMode ? ('الباب كاملًا (الأحاديث ' + chapterMode.from + '–' + chapterMode.to + ')') : ('الحديث ' + current.n);
+        var what = 'الحديث ' + current.n;
         confirm.textContent = state === 'done'
           ? 'سُجّل ' + what + ' متقنًا.'
           : 'سُجّل ' + what + ' «يحتاج مراجعة».';
@@ -445,103 +506,31 @@
   }
   function closeListen() {
     var box = el('ts-listen-box');
-    if (box) { box.innerHTML = ''; box.style.display = 'none'; }
+    if (box) { box.innerHTML = ''; }
     var btn = el('ts-listen-btn');
     if (btn) btn.textContent = listenLabel();
   }
   function setupListen() {
-    var mic = el('ts-mic');
-    if (!mic || el('ts-listen')) return;
-    var wrap = document.createElement('div');
-    wrap.id = 'ts-listen';
-    wrap.innerHTML =
-      '<button class="secondary" id="ts-listen-btn" style="width:100%;margin-top:12px;font-size:16px;padding:15px"></button>' +
-      '<div id="ts-listen-box" style="display:none;margin-top:12px"></div>' +
-      '<p class="note">قراءة بشرية لأحاديث هذا الباب فقط من مجلس سماع الشيخ القاسم، تشتغل داخل الموقع وتقف عند نهاية الباب. قد تختلف بعض الروايات في التسجيل عن المتن المشكّل أعلاه، وقد يبدأ المقطع قبل الباب أو بعده بثوانٍ قليلة.</p>';
-    mic.parentNode.insertBefore(wrap, mic);
-    el('ts-listen-btn').textContent = listenLabel();
-    el('ts-listen-btn').addEventListener('click', function () {
-      var box = el('ts-listen-box');
-      var btn = el('ts-listen-btn');
-      if (box.style.display === 'none') {
-        var ch = currentChapter();
-        var src = 'https://www.youtube-nocookie.com/embed/mWE2ryh6Ktg?rel=0&autoplay=1';
-        if (ch) src += '&start=' + Math.max(0, ch[2] - 2) + '&end=' + ch[3];
-        box.innerHTML = '<iframe id="ts-listen-frame" src="' + src + '" title="مجلس سماع العمدة في الأحكام — الشيخ د. عبد المحسن القاسم" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe>';
-        box.style.display = '';
-        btn.textContent = 'إخفاء مشغّل السماع';
-      } else {
-        closeListen();
-      }
-    });
-  }
-
-  /* تسميع باب كامل: يختار الشخص الباب ويسمّع أحاديثه كلها وراء بعضها
-     في جلسة واحدة دون ضغط «التالي» بين حديث وحديث، والتصحيح على الباب كله */
-  function buildChapterSelector() {
-    var sel = el('ts-chapter-select');
-    if (!sel || !hadiths) return;
-    sel.innerHTML = '';
-    CHAPTERS.forEach(function (ch, i) {
-      var opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = hadiths[ch[0] - 1].chapter + ' (الأحاديث ' + ch[0] + '–' + ch[1] + ')';
-      sel.appendChild(opt);
-    });
-    if (current) {
-      for (var i = 0; i < CHAPTERS.length; i++) {
-        if (current.n >= CHAPTERS[i][0] && current.n <= CHAPTERS[i][1]) { sel.value = String(i); break; }
-      }
+    var btn = el('ts-listen-btn');
+    if (btn) {
+      btn.textContent = listenLabel();
+      btn.addEventListener('click', function () {
+        var box = el('ts-listen-box');
+        if (!box) return;
+        if (!box.innerHTML) {
+          var ch = currentChapter();
+          var src = 'https://www.youtube-nocookie.com/embed/mWE2ryh6Ktg?rel=0&autoplay=1';
+          if (ch) src += '&start=' + Math.max(0, ch[2] - 2) + '&end=' + ch[3];
+          box.innerHTML = '<iframe id="ts-listen-frame" src="' + src + '" title="مجلس سماع العمدة في الأحكام — الشيخ د. عبد المحسن القاسم" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px"></iframe>';
+          btn.textContent = 'إخفاء مشغّل السماع';
+        } else {
+          closeListen();
+        }
+      });
     }
-  }
-  function arabicNum(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
-  }
-  function startChapter() {
-    if (!hadiths) { ensureLoaded(); return; }
-    var sel = el('ts-chapter-select');
-    var ch = CHAPTERS[Number(sel && sel.value) || 0];
-    if (!ch) return;
-    var name = hadiths[ch[0] - 1].chapter;
-    var texts = [];
-    var shown = [];
-    for (var n = ch[0]; n <= ch[1]; n++) {
-      texts.push(hadiths[n - 1].text);
-      shown.push('(' + arabicNum(n) + ') ' + hadiths[n - 1].text);
-    }
-    stopRecognition(true);
-    chapterMode = { from: ch[0], to: ch[1], name: name };
-    current = { n: ch[0], chapter: name, text: texts.join(' ') };
-    hintIndex = 0;
-    finalText = '';
-    var title = el('ts-title');
-    if (title) title.textContent = name + ' · تسميع الباب كاملًا (الأحاديث ' + ch[0] + '–' + ch[1] + ')';
-    var matn = el('ts-matn');
-    if (matn) { matn.textContent = shown.join('\n'); matn.classList.add('ts-blur'); matn.style.whiteSpace = 'pre-line'; }
-    var toggle = el('ts-toggle');
-    if (toggle) toggle.textContent = 'إظهار المتن';
-    setTranscript('');
-    setTranscriptEditable(true);
-    var result = el('ts-result'); if (result) result.style.display = 'none';
-    var hint = el('ts-hint'); if (hint) hint.textContent = '';
-    var confirm = el('ts-confirm'); if (confirm) confirm.textContent = '';
-    closeListen();
-    startListening();
-    setStatus('سمّع أحاديث ' + name + ' كلها وراء بعضها دون توقف، حديثًا بعد حديث، ثم اضغط «أوقف وصحّح».');
-  }
-  function setupChapterMode() {
-    var mic = el('ts-mic');
-    if (!mic || el('ts-chapter')) return;
-    var wrap = document.createElement('div');
-    wrap.id = 'ts-chapter';
-    wrap.innerHTML =
-      '<label for="ts-chapter-select">تسميع باب كامل — اختر الباب</label>' +
-      '<select id="ts-chapter-select"></select>' +
-      '<button class="secondary" id="ts-chapter-start" style="width:100%;margin-top:10px;font-size:16px;padding:15px">ابدأ تسميع الباب كاملًا</button>' +
-      '<p class="note">تسمّع أحاديث الباب كلها في جلسة واحدة، حديثًا بعد حديث دون ضغط «التالي»، والتصحيح يكون على الباب كله.</p>';
-    mic.parentNode.insertBefore(wrap, mic);
-    el('ts-chapter-start').addEventListener('click', startChapter);
-    buildChapterSelector();
+    var bl = el('ts-mode-listen'), br = el('ts-mode-recite');
+    if (bl) bl.addEventListener('click', function () { setMode('listen'); });
+    if (br) br.addEventListener('click', function () { setMode('recite'); });
   }
 
   function init() {
@@ -549,23 +538,15 @@
     if (typeof window.showPage === 'function') {
       var originalShowPage = window.showPage;
       window.showPage = function (id, btn) {
-        if (id !== 'tasmee') stopRecognition(true);
+        if (id !== 'tasmee') { stopRecognition(true); closeListen(); }
         originalShowPage(id, btn);
         if (id === 'tasmee') ensureLoaded();
       };
     }
-    var sel = el('ts-select');
-    if (sel) sel.addEventListener('change', function () { selectHadith(sel.value); });
-    var go = el('ts-go');
-    if (go) go.addEventListener('click', function () { selectHadith(el('ts-jump').value); });
-    var jump = el('ts-jump');
-    if (jump) {
-      jump.addEventListener('input', function () {
-        var v = normalizeDigits(jump.value);
-        if (v !== jump.value) jump.value = v;
-      });
-      jump.addEventListener('keydown', function (e) { if (e.key === 'Enter') selectHadith(jump.value); });
-    }
+    var search = el('ts-search');
+    if (search) search.addEventListener('input', function () { if (hadiths) buildList(); });
+    var chapterFilter = el('ts-chapter-filter');
+    if (chapterFilter) chapterFilter.addEventListener('change', function () { if (hadiths) buildList(); });
     var prev = el('ts-prev');
     if (prev) prev.addEventListener('click', function () { if (current) selectHadith(current.n - 1); });
     var next = el('ts-next');
@@ -616,7 +597,6 @@
     if (done) done.addEventListener('click', function () { mark('done'); });
     var weak = el('ts-mark-weak');
     if (weak) weak.addEventListener('click', function () { mark('weak'); });
-    setupChapterMode();
     setupListen();
     setupMic();
   }

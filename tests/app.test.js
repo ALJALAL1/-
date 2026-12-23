@@ -25,7 +25,22 @@ assert(auth.includes("'Content-Profile':'public'") && auth.includes("'Accept-Pro
 assert(auth.includes('/auth/v1/signup') && auth.includes('grant_type=password') && auth.includes('/auth/v1/recover'));
 assert(auth.includes('/rest/v1/user_progress') && auth.includes('/rest/v1/feedback') && auth.includes('/rest/v1/visits'));
 assert(auth.includes("'مرحبًا، '+name"));
-assert(sw.includes('umdat-app-v19'));
+assert(sw.includes('umdat-app-v21'));
+// PR9 بشرط المستخدم: سماع القاسم البشري باقٍ، ولا قراءة صوت جهاز بديلة، ولا تسميع باب كامل
+assert(tasmee.includes('youtube-nocookie.com/embed/mWE2ryh6Ktg') && tasmee.includes('var CHAPTERS'));
+assert(!tasmee.includes('speechSynthesis') && !index.includes('speechSynthesis'));
+assert(index.includes('سماع الباب بصوت القاسم') && index.includes('id="ts-listen-btn"'));
+assert(!index.includes('تسميع باب كامل') && !tasmee.includes('ts-chapter-start'));
+assert(index.includes('Version 1.1.0') && index.includes('id="whatsNew"') && index.includes('id="ts-search"') && index.includes('id="ts-list"'));
+// أيقونات PWA: PNG في المانيفست والواجهة وقشرة التخزين
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+const iconBy = src => manifest.icons.find(i => i.src === src);
+assert(iconBy('./icon-192.png') && iconBy('./icon-192.png').sizes === '192x192' && iconBy('./icon-192.png').purpose === 'any');
+assert(iconBy('./icon-512.png') && iconBy('./icon-512.png').sizes === '512x512' && iconBy('./icon-512.png').purpose === 'any');
+assert(iconBy('./icon-maskable-512.png') && iconBy('./icon-maskable-512.png').sizes === '512x512' && iconBy('./icon-maskable-512.png').purpose === 'maskable');
+assert(index.includes('<link rel="apple-touch-icon" href="apple-touch-icon.png">'));
+assert(index.includes('href="icon-192.png"'));
+for (const p of ['./icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png']) assert(sw.includes(p), `الأيقونة خارج قشرة التخزين: ${p}`);
 // SEO: الرابط الرسمي Vercel وتحويل الرابط القديم
 assert(index.includes('<link rel="canonical" href="https://murafiq-umdat-al-ahkam.vercel.app/">'));
 assert(index.includes('<meta property="og:url" content="https://murafiq-umdat-al-ahkam.vercel.app/">'));
@@ -36,7 +51,7 @@ assert(index.includes("location.hostname==='aljalal1.github.io'") && index.inclu
 assert(fs.readFileSync(path.join(root, 'robots.txt'), 'utf8').includes('Sitemap: https://murafiq-umdat-al-ahkam.vercel.app/sitemap.xml'));
 assert(fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').includes('<loc>https://murafiq-umdat-al-ahkam.vercel.app/</loc>'));
 assert(!tasmee.includes('data.states[cycle'));
-assert(tasmee.includes('data.states[mi] = state'));
+assert(tasmee.includes('data.states[current.n] = state'));
 
 // منطق ترحيل الدورات والدمج المحلي/السيرفر من كود index نفسه
 const start = index.indexOf('function defaultData()');
