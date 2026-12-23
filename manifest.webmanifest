@@ -1,1 +1,39 @@
-{"name": "مرافق عمدة الأحكام", "short_name": "عمدة الأحكام", "start_url": "./index.html", "display": "standalone", "background_color": "#f4f6f3", "theme_color": "#102c26", "lang": "ar", "dir": "rtl"}
+{
+  "background_color": "#F3EDE2",
+  "description": "حفظ وتسميع 414 حديثًا مشكّلة، مع تصحيح كلمةً كلمة ومتابعة التقدم.",
+  "dir": "rtl",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "lang": "ar",
+  "name": "مرافق عمدة الأحكام",
+  "scope": "./",
+  "short_name": "عمدة الأحكام",
+  "start_url": "./index.html",
+  "theme_color": "#10291F"
+}

@@ -1,22 +1,75 @@
-const CACHE='umdat-app-v5';
-/* لا نحمّل hadiths.json (365KB) مسبقاً لكل زائر؛ يُخزَّن عند أول فتح لقسم التسميع فقط */
-const FILES=['./','./index.html','./manifest.webmanifest','./tasmee.js'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  const url=new URL(e.request.url);
-  /* لا نتدخل في طلبات Supabase أو أي خدمة خارجية، ولا في غير GET */
-  if(e.request.method!=='GET'||url.origin!==location.origin)return;
-  const isStatic=/\.(js|json|webmanifest)$/.test(url.pathname);
-  if(isStatic){
-    /* ملفات ثابتة: من الكاش أولاً ثم الشبكة، مع تحديث الكاش في الخلفية */
-    e.respondWith(caches.match(e.request).then(hit=>{
-      const net=fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>hit);
-      return hit||net;
-    }));
-  }else{
-    /* الصفحات: الشبكة أولاً حتى يصل التحديث، والكاش عند انقطاع الاتصال */
-    e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request)));
-  }
+/* مرافق عمدة الأحكام — Service Worker
+   يخزّن قشرة التطبيق فقط، والردود الناجحة فقط، مع بديل دون اتصال للتنقّل. */
+const CACHE = 'umdat-app-v20';
+const SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './tasmee.js',
+  './icon.svg',
+  './privacy.html',
+  './name-gate.js'
+];
+const SHELL_PATHS = new Set(SHELL.map(function (p) { return new URL(p, self.registration.scope).pathname; }));
+
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }));
 });
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(list=>{for(let c of list){if('focus'in c)return c.focus()}if(clients.openWindow)return clients.openWindow('./')}))});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys()
+      .then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      })
+      .then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // خارجي (مشغّل السماع مثلًا): الشبكة مباشرة
+  if (req.headers.has('range')) return;
+
+  const isNavigation = req.mode === 'navigate';
+  const isShell = SHELL_PATHS.has(url.pathname);
+  if (!isShell) return; // لا نخزّن ولا نعترض شيئًا خارج قشرة التطبيق
+
+  e.respondWith(
+    fetch(req).then(function (res) {
+      if (res.ok && res.type === 'basic' && isShell) {
+        // الردود الناجحة فقط من قشرة التطبيق: لا 404 ولا صفحات أخرى تدخل الكاش
+        const copy = res.clone();
+        const key = isNavigation ? './index.html' : req;
+        caches.open(CACHE).then(function (c) { return c.put(key, copy); }).catch(function () {});
+        return res;
+      }
+      if (isNavigation) {
+        // تنقّل فاشل من الخادم: القشرة المخزنة أولى من صفحة خطأ
+        return caches.match('./index.html').then(function (cached) { return cached || res; });
+      }
+      return res;
+    }).catch(function () {
+      // دون اتصال
+      if (isNavigation) {
+        return caches.match('./index.html').then(function (cached) {
+          return cached || new Response('غير متصل بالإنترنت', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        });
+      }
+      return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+        return cached || new Response('', { status: 504 });
+      });
+    })
+  );
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window' }).then(function (list) {
+    for (let c of list) { if ('focus' in c) return c.focus(); }
+    if (clients.openWindow) return clients.openWindow('./');
+  }));
+});
