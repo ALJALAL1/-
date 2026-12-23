@@ -258,7 +258,7 @@ html.auth-known #nameGate{display:none}
 
 <div id="tasmee" role="tabpanel" class="page">
  <section class="card"><h2 class="section-title">التسميع والتصحيح <span class="pill">حديثًا حديثًا</span></h2>
- <p class="note">اضغط الحديث الذي تريد حفظه، فينفتح تحته مباشرة خيارا السماع والتسميع. السماع قراءة بشرية لأحاديث باب هذا الحديث من مجلس سماع الشيخ عبد المحسن القاسم، والتسميع غيبًا بالميكروفون أو الكتابة مع تصحيح كلمةً كلمة.</p>
+ <p class="note">اضغط الحديث الذي تريد حفظه، فينفتح تحته مباشرة خيارا السماع والتسميع. السماع قراءة صوتية لنص هذا الحديث نفسه داخل التطبيق، والتسميع غيبًا بالميكروفون أو الكتابة مع تصحيح كلمةً كلمة.</p>
  <div class="ts-search">
   <label for="ts-search">ابحث برقم الحديث أو كلمة منه</label>
   <input id="ts-search" type="search" autocomplete="off" placeholder="مثال: 12 أو إنما الأعمال">
@@ -271,13 +271,15 @@ html.auth-known #nameGate{display:none}
   <p class="note" id="ts-title" style="font-weight:700"></p>
   <div class="ts-matn" id="ts-matn">جارٍ تحميل المتن…</div>
   <div class="ts-modes" role="group" aria-label="سماع أو تسميع">
-   <button type="button" class="secondary" id="ts-mode-listen" aria-pressed="false">سماع الباب بصوت القاسم</button>
+   <button type="button" class="secondary" id="ts-mode-listen" aria-pressed="false">سماع الحديث</button>
    <button type="button" class="secondary" id="ts-mode-recite" aria-pressed="false">تسميع الحديث</button>
   </div>
   <div id="ts-listen-panel" hidden>
-   <button type="button" class="secondary" id="ts-listen-btn" style="width:100%;margin-top:12px;font-size:16px;padding:15px"></button>
-   <div id="ts-listen-box" style="margin-top:12px"></div>
-   <p class="note">قراءة بشرية لأحاديث هذا الباب فقط من مجلس سماع الشيخ القاسم، تشتغل داخل الموقع وتقف عند نهاية الباب. قد تختلف بعض الروايات في التسجيل عن المتن المشكّل أعلاه، وقد يبدأ المقطع قبل الباب أو بعده بثوانٍ قليلة.</p>
+   <div class="actions"><button type="button" id="ts-listen-play">تشغيل السماع</button><button type="button" class="secondary" id="ts-listen-stop">إيقاف</button></div>
+   <label for="ts-listen-rate">سرعة القراءة</label>
+   <select id="ts-listen-rate"><option value="0.75">بطيئة</option><option value="0.9" selected>متوسطة</option><option value="1">طبيعية</option></select>
+   <p class="note">قراءة صوتية مولّدة من نص الحديث المشكّل نفسه بصوت جهازك، ليست تسجيلًا بشريًا ولا فيديو. قد يختلف نطق بعض الكلمات حسب صوت الجهاز، فاعتمد على المتن المشكّل عند الشك.</p>
+   <p class="note" id="ts-listen-status" role="status" aria-live="polite"></p>
   </div>
   <div id="ts-recite-panel" hidden>
    <div class="actions"><button type="button" class="secondary" id="ts-toggle">إخفاء المتن للتسميع غيبًا</button><button type="button" class="secondary" id="ts-hint-btn">الكلمة التالية</button></div>
@@ -309,7 +311,7 @@ html.auth-known #nameGate{display:none}
   <h2 id="whatsNewTitle">أبرز التحديثات</h2>
   <ul>
    <li>التسميع صار حديثًا حديثًا: اضغط الحديث فينفتح تحته السماع والتسميع.</li>
-   <li>سماع الباب بصوت الشيخ عبد المحسن القاسم كما كان، من مجلس سماعه.</li>
+   <li>سماع نص الحديث نفسه داخل التطبيق دون فيديو يوتيوب.</li>
    <li>بحث سريع برقم الحديث أو كلمة منه، وتصفية حسب الباب.</li>
    <li>رقم الإصدار ظاهر أعلى الصفحة وأسفلها.</li>
   </ul>

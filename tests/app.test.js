@@ -25,11 +25,11 @@ assert(auth.includes("'Content-Profile':'public'") && auth.includes("'Accept-Pro
 assert(auth.includes('/auth/v1/signup') && auth.includes('grant_type=password') && auth.includes('/auth/v1/recover'));
 assert(auth.includes('/rest/v1/user_progress') && auth.includes('/rest/v1/feedback') && auth.includes('/rest/v1/visits'));
 assert(auth.includes("'مرحبًا، '+name"));
-assert(sw.includes('umdat-app-v21'));
-// PR9 بشرط المستخدم: سماع القاسم البشري باقٍ، ولا قراءة صوت جهاز بديلة، ولا تسميع باب كامل
-assert(tasmee.includes('youtube-nocookie.com/embed/mWE2ryh6Ktg') && tasmee.includes('var CHAPTERS'));
-assert(!tasmee.includes('speechSynthesis') && !index.includes('speechSynthesis'));
-assert(index.includes('سماع الباب بصوت القاسم') && index.includes('id="ts-listen-btn"'));
+assert(sw.includes('umdat-app-v22'));
+// PR9 بصيغة إسلام الأصلية بقرار المستخدم: سماع الحديث بصوت الجهاز دون يوتيوب، ولا تسميع باب كامل
+assert(!tasmee.includes('youtube-nocookie') && !index.includes('youtube') && !tasmee.includes('القاسم'));
+assert(tasmee.includes('speechSynthesis') && tasmee.includes('SpeechSynthesisUtterance(current.text)'));
+assert(index.includes('سماع الحديث') && index.includes('id="ts-listen-play"') && index.includes('id="ts-listen-rate"') && index.includes('ليست تسجيلًا بشريًا'));
 assert(!index.includes('تسميع باب كامل') && !tasmee.includes('ts-chapter-start'));
 assert(index.includes('Version 1.1.0') && index.includes('id="whatsNew"') && index.includes('id="ts-search"') && index.includes('id="ts-list"'));
 // أيقونات PWA: PNG في المانيفست والواجهة وقشرة التخزين
