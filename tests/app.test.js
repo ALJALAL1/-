@@ -25,7 +25,7 @@ assert(auth.includes("'Content-Profile':'public'") && auth.includes("'Accept-Pro
 assert(auth.includes('/auth/v1/signup') && auth.includes('grant_type=password') && auth.includes('/auth/v1/recover'));
 assert(auth.includes('/rest/v1/user_progress') && auth.includes('/rest/v1/feedback') && auth.includes('/rest/v1/visits'));
 assert(auth.includes("'مرحبًا، '+name"));
-assert(sw.includes('umdat-app-v23'));
+assert(sw.includes('umdat-app-v24'));
 // إصلاح 1.1.1: لا قراءة آلية ولا يوتيوب؛ سماع بشري بمقاطع مأذونة فقط، وبطاقات لا تخرج عن الشاشة
 assert(!tasmee.includes('youtube-nocookie') && !index.includes('youtube'));
 assert(!tasmee.includes('speechSynthesis') && !index.includes('صوت جهازك'));
@@ -36,7 +36,7 @@ assert(segments.source.permission === 'pending' && Object.keys(segments.segments
 assert(!sw.includes("'./audio-segments.json'"), 'مقاطع الصوت خارج كاش القشرة لتحديث فوري');
 assert(index.includes('grid-template-columns:minmax(0,1fr)') && index.includes('.ts-preview') && index.includes('min-width:0') && index.includes('overflow-x:clip'));
 assert(!index.includes('تسميع باب كامل') && !tasmee.includes('ts-chapter-start'));
-assert(index.includes('Version 1.1.1') && index.includes('id="whatsNew"') && index.includes('id="ts-search"') && index.includes('id="ts-list"'));
+assert(index.includes('Version 1.1.2') && index.includes('id="whatsNew"') && index.includes('id="ts-search"') && index.includes('id="ts-list"'));
 // أيقونات PWA: PNG في المانيفست والواجهة وقشرة التخزين
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const iconBy = src => manifest.icons.find(i => i.src === src);
@@ -107,6 +107,14 @@ for (const needed of ['سياسة الخصوصية', 'حذف حسابي نهائ
 assert(index.includes("location.hostname==='aljalal1.github.io'"), 'سكربت تحويل الرابط القديم مفقود');
 assert(!index.includes('https://aljalal1.github.io'), 'بقي رابط GitHub القديم في الصفحة');
 assert(privacy.includes('Google') && privacy.includes('حذف حسابك'));
+const feedbackEmailSql = fs.readFileSync(path.join(root, 'supabase-feedback-email.sql'), 'utf8');
+assert(index.includes('يصل إدارة التطبيق اسمك وإيميل حسابك مع رسالتك حتى تستطيع الرد عليك'));
+assert(privacy.includes('واسم حسابك وإيميل حسابك') && privacy.includes('لا تُعرض هذه البيانات للطلاب'));
+for (const needed of ['add column if not exists email text','from auth.users u','into new.display_name, new.email','feedback_email_format','revoke all on public.feedback from public, anon','grant select on public.feedback to service_role']) {
+  assert(feedbackEmailSql.includes(needed), `ناقص من SQL إيميل الشكاوى: ${needed}`);
+}
+assert(!/update public\.feedback/i.test(feedbackEmailSql), 'تعبئة رجعية لإيميلات رسائل قديمة');
+assert(!/create policy[^;]*on public\.feedback for select/is.test(feedbackEmailSql), 'feedback قابل للقراءة من العميل');
 assert(vercel.includes('Content-Security-Policy') && vercel.includes('frame-ancestors'));
 assert(auth.includes('delete_my_account') && auth.includes('progress_meta'));
 assert(auth.includes('password.length<8'), 'حد كلمة المرور لم يرتفع إلى 8');
@@ -197,7 +205,9 @@ async function simulateAuth() {
   els.feedbackKind.value = 'اقتراح'; els.feedbackMessage.value = 'أضيفوا متنًا جديدًا';
   await els.feedbackForm.listeners.submit({ preventDefault() {} });
   await new Promise(r => setTimeout(r, 20));
-  assert(calls.some(c => c.url.includes('/rest/v1/feedback')));
+  const fbCall = calls.find(c => c.url.includes('/rest/v1/feedback'));
+  assert(fbCall);
+  assert(!JSON.parse(fbCall.options.body).email, 'العميل يرسل إيميلًا بدل فرضه من الخادم');
   assert(els.feedbackStatus.textContent.includes('وصلت رسالتك'));
   // رسالة فارغة تُرفض
   els.feedbackMessage.value = '   ';

@@ -187,7 +187,7 @@ html.auth-known #nameGate{display:none}
   </div>
 </div>
 <noscript><style>#nameGate{display:none}</style></noscript>
-<header><div class="top"><strong>مرافق عمدة الأحكام</strong><span class="tag">متابعة الحفظ · <span dir="ltr">Version 1.1.1</span></span><button id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button></div><div class="greeting" id="userGreeting" hidden></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ ومراجعة وتسميع، وتقدمك محفوظ في حسابك.</p></header>
+<header><div class="top"><strong>مرافق عمدة الأحكام</strong><span class="tag">متابعة الحفظ · <span dir="ltr">Version 1.1.2</span></span><button id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button></div><div class="greeting" id="userGreeting" hidden></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ ومراجعة وتسميع، وتقدمك محفوظ في حسابك.</p></header>
 <main>
 <div id="home" role="tabpanel" class="page active">
  <div class="grid">
@@ -233,7 +233,7 @@ html.auth-known #nameGate{display:none}
  <p class="note" id="deleteAccountStatus" role="status" aria-live="polite"></p>
  </section>
  <section class="card"><h2 class="section-title">المقترحات والشكاوى</h2>
- <p class="note">عندك اقتراح يطوّر التطبيق، أو شكوى، أو ملاحظة؟ اكتبها هنا وبتصل إدارة التطبيق باسمك.</p>
+ <p class="note">عندك اقتراح يطوّر التطبيق، أو شكوى، أو ملاحظة؟ اكتبها هنا. عند إرسال مقترح أو شكوى، يصل إدارة التطبيق اسمك وإيميل حسابك مع رسالتك حتى تستطيع الرد عليك. لا يظهر إيميلك للطلاب.</p>
  <form id="feedbackForm" novalidate>
   <label for="feedbackKind">نوع الرسالة</label>
   <select id="feedbackKind"><option value="اقتراح">اقتراح</option><option value="شكوى">شكوى</option><option value="ملاحظة">ملاحظة</option></select>
@@ -305,11 +305,11 @@ html.auth-known #nameGate{display:none}
  </div>
  </section>
 </div>
-<p class="version-line">مرافق عمدة الأحكام · <span dir="ltr">Version 1.1.1</span> · <button type="button" class="secondary" id="whatsNewOpen" style="padding:6px 12px;min-height:36px">أبرز التحديثات</button></p>
+<p class="version-line">مرافق عمدة الأحكام · <span dir="ltr">Version 1.1.2</span> · <button type="button" class="secondary" id="whatsNewOpen" style="padding:6px 12px;min-height:36px">أبرز التحديثات</button></p>
 </main>
 <div id="whatsNew" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle" hidden>
  <div class="wn-card">
-  <span class="pill"><span dir="ltr">Version 1.1.1</span></span>
+  <span class="pill"><span dir="ltr">Version 1.1.2</span></span>
   <h2 id="whatsNewTitle">أبرز التحديثات</h2>
   <ul>
    <li>التسميع صار حديثًا حديثًا: اضغط الحديث فينفتح تحته السماع والتسميع.</li>
@@ -317,6 +317,7 @@ html.auth-known #nameGate{display:none}
    <li>أُزيلت القراءة الآلية؛ سماع الحديث بصوت قارئ بشري يُفعَّل بعد إذن الجهة المالكة للتسجيل، والمصدر الرسمي مربوط في لوحة السماع.</li>
    <li>بحث سريع برقم الحديث أو كلمة منه، وتصفية حسب الباب.</li>
    <li>رقم الإصدار ظاهر أعلى الصفحة وأسفلها.</li>
+   <li>عند إرسال مقترح أو شكوى يصل إدارة التطبيق إيميل حسابك مع رسالتك حتى تستطيع الرد عليك، ولا يظهر للطلاب.</li>
   </ul>
   <button type="button" id="whatsNewClose">فهمت، أكمل</button>
  </div>
@@ -657,7 +658,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 render();updateNotifUI();scheduleReminder();
 if(loadWarning)announce(loadWarning);
 </script><script>
-(function(){var V='1.1.1',K='umdat_seen_version';function show(){var m=document.getElementById('whatsNew');if(m){m.hidden=false;var b=document.getElementById('whatsNewClose');if(b)b.focus();}}
+(function(){var V='1.1.2',K='umdat_seen_version';function show(){var m=document.getElementById('whatsNew');if(m){m.hidden=false;var b=document.getElementById('whatsNewClose');if(b)b.focus();}}
 function hide(){var m=document.getElementById('whatsNew');if(m)m.hidden=true;try{localStorage.setItem(K,V);}catch(e){}}
 document.addEventListener('DOMContentLoaded',function(){var seen=null;try{seen=localStorage.getItem(K);}catch(e){}
 if(seen!==V){var tries=0;var iv=setInterval(function(){tries++;var g=document.getElementById('nameGate');var gateOpen=g&&!g.hidden&&!document.documentElement.classList.contains('auth-known');if(!gateOpen||tries>120){clearInterval(iv);if(!gateOpen)show();}},500);}

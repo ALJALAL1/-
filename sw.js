@@ -1,6 +1,6 @@
 /* مرافق عمدة الأحكام — Service Worker
    يخزّن قشرة التطبيق فقط، والردود الناجحة فقط، مع بديل دون اتصال للتنقّل. */
-const CACHE = 'umdat-app-v23';
+const CACHE = 'umdat-app-v24';
 const SHELL = [
   './',
   './index.html',
