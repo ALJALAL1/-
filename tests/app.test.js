@@ -25,7 +25,16 @@ assert(auth.includes("'Content-Profile':'public'") && auth.includes("'Accept-Pro
 assert(auth.includes('/auth/v1/signup') && auth.includes('grant_type=password') && auth.includes('/auth/v1/recover'));
 assert(auth.includes('/rest/v1/user_progress') && auth.includes('/rest/v1/feedback') && auth.includes('/rest/v1/visits'));
 assert(auth.includes("'مرحبًا، '+name"));
-assert(sw.includes('umdat-app-v17'));
+assert(sw.includes('umdat-app-v18'));
+// SEO: الرابط الرسمي Vercel وتحويل الرابط القديم
+assert(index.includes('<link rel="canonical" href="https://murafiq-umdat-al-ahkam.vercel.app/">'));
+assert(index.includes('<meta property="og:url" content="https://murafiq-umdat-al-ahkam.vercel.app/">'));
+assert(index.includes('<meta property="og:image" content="https://murafiq-umdat-al-ahkam.vercel.app/og-image.png">'));
+assert(index.includes('name="twitter:title"') && index.includes('name="twitter:description"') && index.includes('name="twitter:image"'));
+assert(index.includes('application/ld+json') && index.includes('"WebApplication"'));
+assert(index.includes("location.hostname==='aljalal1.github.io'") && index.includes('murafiq-umdat-al-ahkam.vercel.app'));
+assert(fs.readFileSync(path.join(root, 'robots.txt'), 'utf8').includes('Sitemap: https://murafiq-umdat-al-ahkam.vercel.app/sitemap.xml'));
+assert(fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').includes('<loc>https://murafiq-umdat-al-ahkam.vercel.app/</loc>'));
 assert(!tasmee.includes('data.states[cycle'));
 assert(tasmee.includes('data.states[mi] = state'));
 
