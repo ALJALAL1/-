@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://murafiq-umdat-al-ahkam.vercel.app/sitemap.xml

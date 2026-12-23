@@ -25,7 +25,7 @@ assert(auth.includes("'Content-Profile':'public'") && auth.includes("'Accept-Pro
 assert(auth.includes('/auth/v1/signup') && auth.includes('grant_type=password') && auth.includes('/auth/v1/recover'));
 assert(auth.includes('/rest/v1/user_progress') && auth.includes('/rest/v1/feedback') && auth.includes('/rest/v1/visits'));
 assert(auth.includes("'مرحبًا، '+name"));
-assert(sw.includes('umdat-app-v17'));
+assert(sw.includes('umdat-app-v18'));
 assert(!tasmee.includes('data.states[cycle'));
 assert(tasmee.includes('data.states[mi] = state'));
 
@@ -35,8 +35,8 @@ const end = index.indexOf('let loadWarning=', start);
 const pure = index.slice(start, end);
 const sandbox = {};
 vm.createContext(sandbox);
-vm.runInContext(pure + '\nthis.api={defaultData,normalizeData,mergeProgress,isValidBackup};', sandbox);
-const { normalizeData, mergeProgress, isValidBackup } = sandbox.api;
+vm.runInContext(pure + '\nthis.api={defaultData,normalizeData,mergeProgress,isValidBackup,touchState};', sandbox);
+const { defaultData, normalizeData, mergeProgress, isValidBackup, touchState } = sandbox.api;
 const migrated = normalizeData({
   states: [{ 1: 'weak', 2: 'done', 999: 'done' }, { 1: 'done', 3: 'weak' }, { 3: 'weak', 4: 'done' }],
   logs: [{ date: 'اليوم', summary: 'الدورة 2: تم تسجيل حديث', nums: [1], weak: [] }],
@@ -53,6 +53,43 @@ assert.strictEqual(merged.logs.length, 2);
 assert(isValidBackup({ states: [{}, {}, {}], logs: [] }));
 assert(isValidBackup({ states: { 1: 'done' }, logs: [] }));
 assert(!isValidBackup({ states: { 1: 'maybe' }, logs: [] }));
+
+
+// علامات الحذف: إلغاء متقن ومسح كلي لا يعودان من جهاز آخر
+const devA = defaultData(); touchState(devA, 5, 'done', 1000); devA.updatedAt = 1000;
+const devB = JSON.parse(JSON.stringify(devA)); touchState(devB, 5, null, 2000); devB.updatedAt = 2000;
+assert.strictEqual(mergeProgress(devA, devB).states[5], undefined, 'الحالة المحذوفة عادت');
+assert.strictEqual(mergeProgress(devB, devA).states[5], undefined, 'الحالة المحذوفة عادت بالعكس');
+const cleared = defaultData(); cleared.meta.clearedAt = 3000; cleared.updatedAt = 3000;
+assert.deepStrictEqual({ ...mergeProgress(devA, cleared).states }, {}, 'المسح الكلي لم يثبت');
+const reAdded = JSON.parse(JSON.stringify(cleared)); touchState(reAdded, 5, 'weak', 4000); reAdded.updatedAt = 4000;
+assert.strictEqual(mergeProgress(devA, reAdded).states[5], 'weak', 'إعادة الإضافة بعد المسح ضاعت');
+
+// إصلاحات التدقيق موجودة
+const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
+const vercel = fs.readFileSync(path.join(root, 'vercel.json'), 'utf8');
+const auditSql = fs.readFileSync(path.join(root, 'supabase-audit-fixes.sql'), 'utf8');
+for (const needed of ['سياسة الخصوصية', 'حذف حسابي نهائيًا', 'id="deleteAccountBtn"',
+  'rel="canonical" href="https://murafiq-umdat-al-ahkam.vercel.app/"',
+  'og:image" content="https://murafiq-umdat-al-ahkam.vercel.app/og-image.png"',
+  'icon-192.png', 'apple-touch-icon.png', 'maxlength="20000"']) {
+  assert(index.includes(needed), `ناقص من الواجهة: ${needed}`);
+}
+assert(!index.includes('aljalal1.github.io'), 'بقي رابط GitHub القديم في الصفحة');
+assert(privacy.includes('Google') && privacy.includes('حذف حسابك'));
+assert(vercel.includes('Content-Security-Policy') && vercel.includes('frame-ancestors'));
+assert(auth.includes('delete_my_account') && auth.includes('progress_meta'));
+assert(auth.includes('password.length<8'), 'حد كلمة المرور لم يرتفع إلى 8');
+for (const needed of ['progress_meta', 'delete_my_account()', 'umdat_guard_visit', 'umdat_guard_feedback',
+  'revoke all on public.visits from public, anon', 'auth.uid() = user_id']) {
+  assert(auditSql.includes(needed), `ناقص من SQL الإصلاحات: ${needed}`);
+}
+assert(!fs.existsSync(path.join(root, 'hamawiyya-quiz.html')), 'صفحة الحموية القديمة ما زالت موجودة');
+assert(!fs.readdirSync(root).some(f => f.endsWith('.zip')), 'ملف ZIP ما زال موجودًا');
+for (const f of ['robots.txt','sitemap.xml','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png']) {
+  assert(fs.existsSync(path.join(root, f)), `ملف ناقص: ${f}`);
+}
+assert(!sw.includes('hadiths.json') && !sw.includes('og-image.png'), 'SW ما زال يخزن مسبقًا ملفات كبيرة');
 
 // SQL: RLS صارمة، بلا قراءة feedback من العميل
 for (const needed of ['public.user_progress', 'public.feedback', 'enable row level security',
@@ -119,11 +156,11 @@ async function simulateAuth() {
   assert(ctx.window.UmdatAuthTest.friendlyAuthError(new Error('Invalid login credentials')).includes('غير صحيحة'));
   // إنشاء حساب وهمي
   els.authTabSignup.listeners.click();
-  els.authName.value = 'محمد عبدالله'; els.authEmail.value = 'a@b.com'; els.authPassword.value = 'secret6';
+  els.authName.value = 'محمد عبدالله'; els.authEmail.value = 'a@b.com'; els.authPassword.value = 'secret88';
   await els.authForm.listeners.submit({ preventDefault() {} });
   await new Promise(r => setTimeout(r, 20));
   assert.strictEqual(els.userGreeting.textContent, 'مرحبًا، محمد عبدالله');
-  assert(![...store.values()].join(' ').includes('secret6'), 'كلمة المرور تسربت للتخزين المحلي');
+  assert(![...store.values()].join(' ').includes('secret88'), 'كلمة المرور تسربت للتخزين المحلي');
   assert(calls.some(c => c.url.includes('/auth/v1/signup')));
   assert(calls.some(c => c.url.includes('/rest/v1/visits')));
   // مقترح وهمي
@@ -140,5 +177,6 @@ async function simulateAuth() {
 simulateAuth().then(() => {
   const tasmeeApi = require(path.join(root, 'tasmee.js'));
   assert(tasmeeApi.score('إنما الأعمال بالنيات', 'إنما الأعمال بالنيات').percent === 100);
+  assert(tasmeeApi.score('إنما الأعمال بالنيات', 'إنما الأعمال بالنيات زائدة').percent < 100, 'الزيادات لا تخفض الدرجة');
   console.log('كل الاختبارات نجحت');
 }).catch(err => { console.error(err); process.exit(1); });
