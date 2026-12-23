@@ -82,7 +82,7 @@
     if(raw.indexOf('already registered')>=0||raw.indexOf('already exists')>=0||raw.indexOf('user already')>=0)
       return 'هذا الإيميل مسجل من قبل. اختر «تسجيل الدخول» بدل إنشاء حساب جديد.';
     if(raw.indexOf('password')>=0&&(raw.indexOf('short')>=0||raw.indexOf('least')>=0||raw.indexOf('weak')>=0))
-      return 'كلمة المرور قصيرة. اكتب ٦ أحرف على الأقل.';
+      return 'كلمة المرور قصيرة. اكتب ٨ أحرف على الأقل.';
     if(raw.indexOf('invalid login')>=0||raw.indexOf('invalid credentials')>=0||raw.indexOf('invalid email or password')>=0)
       return 'الإيميل أو كلمة المرور غير صحيحة. تأكد منهما وحاول مرة ثانية.';
     if(raw.indexOf('email not confirmed')>=0||raw.indexOf('not confirmed')>=0)
@@ -101,11 +101,24 @@
     mode=next;
     $('authTabLogin').classList.toggle('active',mode==='login');
     $('authTabSignup').classList.toggle('active',mode==='signup');
+    $('authTabLogin').setAttribute('aria-selected',mode==='login'?'true':'false');
+    $('authTabSignup').setAttribute('aria-selected',mode==='signup'?'true':'false');
+    $('authPassword').placeholder=mode==='signup'?'٨ أحرف على الأقل':'كلمة مرورك الحالية';
     $('authNameWrap').hidden=mode!=='signup';
     $('authPassword').autocomplete=mode==='signup'?'new-password':'current-password';
     $('authSubmit').textContent=mode==='signup'?'إنشاء الحساب والدخول':'دخول التطبيق';
     $('authForgot').hidden=mode!=='login';
     setGateMessage('','');
+  }
+  function trapGateFocus(ev){
+    if(ev.key!=='Tab')return;
+    var gate=$('nameGate');if(!gate||gate.hidden)return;
+    var items=gate.querySelectorAll('button:not([disabled]),input,a[href]');
+    var visible=[].filter.call(items,function(el){return el.offsetParent!==null});
+    if(!visible.length)return;
+    var first=visible[0],last=visible[visible.length-1];
+    if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}
+    else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}
   }
   function showGate(){
     var gate=$('nameGate'); if(gate)gate.hidden=false;
@@ -147,7 +160,7 @@
     fetch(SUPABASE_URL+'/rest/v1/visits',{
       method:'POST',keepalive:true,
       headers:restHeaders({'Prefer':'return=minimal'}),
-      body:JSON.stringify({name:name})
+      body:JSON.stringify({name:name,user_id:session.user.id})
     }).catch(function(){/* تسجيل الزيارة لا يمنع الدخول أبدًا */});
   }
   function progressPayload(){
@@ -155,16 +168,16 @@
     return{
       user_id:session.user.id,
       display_name:displayName(session.user),
-      states:d.states,logs:d.logs,deadline:d.deadline,target:d.target,
+      states:d.states,logs:d.logs,deadline:d.deadline,target:d.target,progress_meta:d.meta||{},
       client_updated_at:new Date(d.updatedAt||Date.now()).toISOString()
     };
   }
   function fetchServerProgress(){
-    var url=SUPABASE_URL+'/rest/v1/user_progress?select=user_id,display_name,states,logs,deadline,target,client_updated_at,updated_at&user_id=eq.'+encodeURIComponent(session.user.id)+'&limit=1';
+    var url=SUPABASE_URL+'/rest/v1/user_progress?select=user_id,display_name,states,logs,deadline,target,progress_meta,client_updated_at,updated_at&user_id=eq.'+encodeURIComponent(session.user.id)+'&limit=1';
     return request(url,{headers:restHeaders()}).then(function(rows){
       if(!rows||!rows.length)return null;
       var r=rows[0];
-      return{version:2,states:r.states||{},logs:r.logs||[],deadline:r.deadline||'5 شوال',target:r.target||11,
+      return{version:2,states:r.states||{},logs:r.logs||[],deadline:r.deadline||'5 شوال',target:r.target||11,meta:r.progress_meta||{},
         updatedAt:Date.parse(r.client_updated_at||r.updated_at||'')||0};
     });
   }
@@ -173,6 +186,13 @@
     if(!navigator.onLine){setSyncStatus('أنت دون اتصال. تقدمك محفوظ على هذا الجهاز وسيُزامَن عند عودة الإنترنت.',true);return Promise.resolve(false)}
     if(syncInFlight){syncQueued=true;return Promise.resolve(false)}
     syncInFlight=true;setSyncStatus('جارٍ حفظ تقدمك في حسابك…',false);
+    /* دمج مع نسخة الخادم قبل كل كتابة حتى لا يطغى جهاز على تقدم جهاز آخر */
+    return fetchServerProgress().then(function(server){
+      if(server){
+        var merged=window.UmdatProgress.mergeProgress(window.UmdatProgress.getData(),server);
+        window.UmdatProgress.applyProgress(merged);
+      }
+    }).catch(function(){/* تعذر القراءة: نكتب المحلي كما هو بدل فقدانه */}).then(function(){
     return request(SUPABASE_URL+'/rest/v1/user_progress?on_conflict=user_id',{
       method:'POST',
       headers:restHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),
@@ -183,6 +203,7 @@
       if(err&&err.status===401)return retried?false:refreshSession().then(function(ok){return ok?saveServerProgress(true):false});
       setSyncStatus('تعذر حفظ تقدمك في الحساب. هو محفوظ على هذا الجهاز، واضغط إعادة المحاولة عند عودة الاتصال.',true);
       return false;
+    });
     }).finally(function(){
       syncInFlight=false;
       if(syncQueued){syncQueued=false;scheduleSync(300)}
@@ -237,7 +258,8 @@
     var name=cleanName($('authName').value),email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;
     if(requireName&&!validName(name))return{error:'اكتب اسمك بالعربي من جزأين على الأقل، بدون أرقام أو رموز.'};
     if(!validEmail(email))return{error:'اكتب إيميلًا صحيحًا.'};
-    if(password.length<6)return{error:'كلمة المرور قصيرة. اكتب ٦ أحرف على الأقل.'};
+    if(requireName&&password.length<8)return{error:'كلمة المرور قصيرة. اكتب ٨ أحرف على الأقل.'};
+    if(!requireName&&password.length<1)return{error:'اكتب كلمة المرور.'};
     return{name:name,email:email,password:password};
   }
   function setBusy(busy){
@@ -297,7 +319,7 @@
   function submitReset(ev){
     ev.preventDefault();
     var password=$('authNewPassword').value,err=$('authResetError');
-    if(password.length<6){err.textContent='كلمة المرور قصيرة. اكتب ٦ أحرف على الأقل.';err.hidden=false;return}
+    if(password.length<8){err.textContent='كلمة المرور قصيرة. اكتب ٨ أحرف على الأقل.';err.hidden=false;return}
     err.hidden=true;
     request(SUPABASE_URL+'/auth/v1/user',{
       method:'PUT',headers:authHeaders({'Authorization':'Bearer '+session.access_token}),
@@ -325,6 +347,25 @@
       method:'POST',headers:authHeaders({'Authorization':'Bearer '+session.access_token}),body:'{}'
     }).catch(function(){}).finally(finish);
   }
+  function deleteAccount(){
+    var status=$('deleteAccountStatus'),btn=$('deleteAccountBtn');
+    function show(t){if(status)status.textContent=t}
+    if(!session){show('سجّل دخولك أولًا.');return}
+    if(!confirm('حذف حسابك نهائيًا؟ سيُحذف حسابك وتقدمك ومقترحاتك وسجل دخولك من الخادم، ولا يمكن التراجع.'))return;
+    if(!confirm('تأكيد أخير: هل أنت متأكد تمامًا من حذف الحساب؟'))return;
+    if(btn)btn.disabled=true;show('جارٍ حذف حسابك…');
+    request(SUPABASE_URL+'/rest/v1/rpc/delete_my_account',{
+      method:'POST',headers:restHeaders(),body:'{}'
+    }).then(function(){
+      try{localStorage.removeItem(PROGRESS_OWNER_KEY);sessionStorage.removeItem(VISIT_SESSION_KEY)}catch(e){}
+      if(window.UmdatProgress)window.UmdatProgress.applyProgress({version:2,states:{},logs:[],deadline:'5 شوال',target:11,updatedAt:Date.now(),meta:{stateTimes:{},deletedStates:{},clearedAt:Date.now()}});
+      saveSession(null);setMode('login');showGate();updateAccountUI();
+      setGateMessage('','تم حذف حسابك وبياناتك. جزاك الله خيرًا.');
+    }).catch(function(err){
+      if(btn)btn.disabled=false;
+      show(err&&err.status===404?'حذف الحساب غير مفعّل على الخادم بعد. تواصل مع إدارة التطبيق لحذف حسابك.':'تعذر حذف الحساب الآن. حاول مرة ثانية، أو تواصل مع إدارة التطبيق.');
+    });
+  }
   function submitFeedback(ev){
     ev.preventDefault();
     var kind=$('feedbackKind').value,message=$('feedbackMessage').value.trim(),status=$('feedbackStatus'),btn=$('feedbackSubmit');
@@ -351,6 +392,8 @@
     $('authForgot').addEventListener('click',forgotPassword);
     $('authResetForm').addEventListener('submit',submitReset);
     $('logoutBtn').addEventListener('click',logout);
+    var delBtn=$('deleteAccountBtn');if(delBtn)delBtn.addEventListener('click',deleteAccount);
+    document.addEventListener('keydown',trapGateFocus);
     ['syncRetry','accountRetry'].forEach(function(id){var el=$(id);if(el)el.addEventListener('click',function(){initialSync()})});
     var feedback=$('feedbackForm');if(feedback)feedback.addEventListener('submit',submitFeedback);
     window.addEventListener('umdat:progress-changed',function(){scheduleSync()});

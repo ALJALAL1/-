@@ -76,7 +76,7 @@
       missed: missed,
       extra: extra,
       firstMiss: firstMiss,
-      percent: target.length ? Math.round(matched / target.length * 100) : 0
+      percent: target.length ? Math.max(0,Math.round((matched - extra.length) / target.length * 100)) : 0
     };
   }
 
@@ -225,6 +225,7 @@
   /* التصحيح وعرض النتيجة */
   function correct(spokenText) {
     if (!current) return;
+    if (String(spokenText||'').length > 20000) { setStatus('نص التسميع طويل جدًا. قسّمه على أجزاء أصغر ثم صحّح كل جزء.'); return; }
     if (!tokenize(spokenText).length) {
       setStatus('لم يصلني تسميع بعد. سمّع بالميكروفون أو اكتب ما حفظته في صندوق النص ثم اضغط «صحّح النص».');
       return;
@@ -239,7 +240,7 @@
     }).join(' ');
     var box = el('ts-corrected'); if (box) box.innerHTML = html;
     var sc = el('ts-score');
-    if (sc) sc.textContent = 'الإتقان: ' + r.percent + '٪ (' + r.matched + ' من ' + r.total + ' كلمة)';
+    if (sc) sc.textContent = 'الإتقان: ' + r.percent + '٪ (' + r.matched + ' من ' + r.total + ' كلمة' + (r.extra.length ? '، و' + r.extra.length + ' زائدة خفضت الدرجة' : '') + ')';
     var missed = el('ts-missed');
     if (missed) {
       missed.textContent = r.missed.length
@@ -259,7 +260,7 @@
       if (typeof data === 'undefined' || !data || !data.states || Array.isArray(data.states)) throw new Error('no tracker');
       var markFrom = chapterMode ? chapterMode.from : current.n;
       var markTo = chapterMode ? chapterMode.to : current.n;
-      for (var mi = markFrom; mi <= markTo; mi++) data.states[mi] = state;
+      for (var mi = markFrom; mi <= markTo; mi++) { if (window.UmdatProgress && window.UmdatProgress.touchState) window.UmdatProgress.touchState(mi, state); else data.states[mi] = state; }
       var saved = typeof persist === 'function' ? persist() : true;
       if (saved === false) {
         if (confirm) confirm.textContent = 'سُجّل مؤقتًا لكن تعذّر الحفظ على هذا الجهاز. نزّل نسخة احتياطية من السجل والإعدادات.';

@@ -138,8 +138,8 @@ html.auth-known #nameGate{display:none}
     <h2 id="nameGateTitle">حساب الطالب</h2>
     <p>سجّل دخولك عشان يرجع لك تقدمك من أي جهاز.</p>
     <div class="auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب">
-      <button type="button" id="authTabLogin" class="active">تسجيل الدخول</button>
-      <button type="button" id="authTabSignup">حساب جديد</button>
+      <button type="button" role="tab" aria-selected="true" id="authTabLogin" class="active">تسجيل الدخول</button>
+      <button type="button" role="tab" aria-selected="false" id="authTabSignup">حساب جديد</button>
     </div>
     <form id="authForm" novalidate>
       <div id="authNameWrap" hidden>
@@ -149,7 +149,7 @@ html.auth-known #nameGate{display:none}
       <label for="authEmail">الإيميل</label>
       <input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" maxlength="254">
       <label for="authPassword">كلمة المرور</label>
-      <input id="authPassword" type="password" autocomplete="current-password" placeholder="٦ أحرف على الأقل" minlength="6">
+      <input id="authPassword" type="password" autocomplete="current-password" placeholder="٨ أحرف على الأقل للحساب الجديد">
       <p class="gate-error" id="authError" role="alert" hidden></p>
       <p class="gate-success" id="authSuccess" role="status" hidden></p>
       <button type="submit" id="authSubmit">دخول التطبيق</button>
@@ -157,17 +157,17 @@ html.auth-known #nameGate{display:none}
     </form>
     <form id="authResetForm" hidden novalidate>
       <label for="authNewPassword">كلمة المرور الجديدة</label>
-      <input id="authNewPassword" type="password" autocomplete="new-password" placeholder="٦ أحرف على الأقل" minlength="6">
+      <input id="authNewPassword" type="password" autocomplete="new-password" placeholder="٨ أحرف على الأقل للحساب الجديد">
       <p class="gate-error" id="authResetError" role="alert" hidden></p>
       <button type="submit">حفظ كلمة المرور والدخول</button>
     </form>
-    <p class="gate-note">كلمة المرور يديرها Supabase Auth مشفرة، ولا تُحفظ في التطبيق. بعد الدخول يُسجَّل اسمك ووقت دخولك عند إدارة التطبيق.</p>
+    <p class="gate-note">كلمة المرور يديرها Supabase Auth مشفرة، ولا تُحفظ في التطبيق. بعد الدخول يُسجَّل اسمك ووقت دخولك عند إدارة التطبيق. <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a></p>
   </div>
 </div>
 <noscript><style>#nameGate{display:none}</style></noscript>
 <header><div class="top"><strong>مرافق عمدة الأحكام</strong><span class="tag">متابعة الحفظ</span><button id="themeBtn" onclick="toggleTheme()">الوضع الداكن</button></div><div class="greeting" id="userGreeting" hidden></div><h1>رحلتك إلى حفظ 414 حديثًا</h1><p>حفظٌ ومراجعة وتسميع، وتقدمك محفوظ في حسابك.</p></header>
 <main>
-<div id="home" class="page active">
+<div id="home" role="tabpanel" class="page active">
  <div class="grid">
   <div class="card"><div class="kicker">الأحاديث المتقنة</div><div class="big green" id="doneCount">0 / 414</div></div>
   <div class="card"><div class="kicker">المتبقي</div><div class="big" id="remainCount">414</div></div>
@@ -186,12 +186,12 @@ html.auth-known #nameGate{display:none}
  </section>
  <section class="card"><h2 class="section-title">ملخص اليوم</h2><div class="sub" id="todaySummary">لم تسجل إنجازًا بعد.</div></section>
 </div>
-<div id="hadiths" class="page">
+<div id="hadiths" role="tabpanel" class="page">
  <section class="card"><h2 class="section-title">متابعة الأحاديث</h2><p class="note">اضغط على رقم الحديث لتغيير حالته: غير محفوظ ← متقن ← يحتاج مراجعة. هذه اللوحة لتسجيل التقدم، ولقراءة المتن مشكّلًا والتسميع غيبًا مع التصحيح انتقل إلى تبويب «التسميع».</p>
  <div class="row" style="margin-top:12px"><span class="pill">✓ متقن</span><span class="pill">! يحتاج مراجعة</span><span class="pill">بلا رمز: لم ينجز</span></div>
  <div class="list" id="hadithList"></div></section>
 </div>
-<div id="coming" class="page">
+<div id="coming" role="tabpanel" class="page">
  <section class="card">
   <h2 class="section-title">متون علمية قادمة قريبًا</h2>
   <p class="note">سنضيف بعض المتون العلمية لاحقًا داخل التطبيق، عشان تتابع حفظها ومراجعتها بنفس الطريقة السهلة.</p>
@@ -200,12 +200,15 @@ html.auth-known #nameGate{display:none}
   </div>
  </section>
 </div>
-<div id="history" class="page">
+<div id="history" role="tabpanel" class="page">
  <section class="card"><h2 class="section-title">سجل الإنجاز</h2><div id="historyList" class="note">لا توجد سجلات بعد.</div></section>
  <section class="card"><h2 class="section-title">حسابي</h2>
  <p class="note" id="accountInfo">جارٍ التحقق من تسجيل الدخول…</p>
  <p class="note" id="accountSyncStatus">تقدمك يُحفظ محليًا، ويُزامَن مع حسابك بعد الدخول.</p>
  <div class="actions"><button class="secondary" id="accountRetry" hidden>إعادة محاولة المزامنة</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></div>
+ <p class="note"><a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> — ما يُجمع، ومن يراه، وكيف يُحذف.</p>
+ <div class="actions"><button class="danger" id="deleteAccountBtn">حذف حسابي نهائيًا</button></div>
+ <p class="note" id="deleteAccountStatus" role="status" aria-live="polite"></p>
  </section>
  <section class="card"><h2 class="section-title">المقترحات والشكاوى</h2>
  <p class="note">عندك اقتراح يطوّر التطبيق، أو شكوى، أو ملاحظة؟ اكتبها هنا وبتصل إدارة التطبيق باسمك.</p>
@@ -232,7 +235,7 @@ html.auth-known #nameGate{display:none}
  </section>
 </div>
 
-<div id="tasmee" class="page">
+<div id="tasmee" role="tabpanel" class="page">
  <section class="card"><h2 class="section-title">التسميع والتصحيح <span class="pill">المتن مشكّلًا</span></h2>
  <p class="note">اختر الحديث، أخفِ المتن، ثم سمّعه غيبًا بصوتك فيصحّح لك كلمةً كلمة: الأخضر صحيح، والأحمر المنقّط ناقص أو مخطئ، والبرتقالي زائد.</p>
  <label for="ts-select">الحديث</label><select id="ts-select"></select>
@@ -241,10 +244,11 @@ html.auth-known #nameGate{display:none}
  <div class="ts-matn" id="ts-matn">جارٍ تحميل المتن…</div>
  <div class="actions"><button class="secondary" id="ts-toggle">إخفاء المتن للتسميع غيبًا</button><button class="secondary" id="ts-hint-btn">الكلمة التالية</button></div>
  <p class="note" id="ts-hint" aria-live="polite"></p>
+ <p class="note">تنبيه خصوصية: التعرّف على الصوت يتم بخدمة متصفحك (في كروم تُرسل مقاطع صوتك إلى Google للتعرف عليها)، والتطبيق نفسه لا يحفظ تسجيلاتك. التفاصيل في <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>
  <button id="ts-mic">ابدأ التسميع</button>
  <p class="note" id="ts-status" role="status" aria-live="polite"></p>
  <label for="ts-transcript">نص تسميعك (قابل للتعديل)</label>
- <textarea id="ts-transcript" rows="4" placeholder="سيظهر كلامك هنا بعد التسميع بالميكروفون. يمكنك تعديله: احذف كلمة، أو أضف كلمة لم تُسمَع، أو اكتب تسميعك بنفسك…"></textarea>
+ <textarea id="ts-transcript" rows="4" maxlength="20000" placeholder="سيظهر كلامك هنا بعد التسميع بالميكروفون. يمكنك تعديله: احذف كلمة، أو أضف كلمة لم تُسمَع، أو اكتب تسميعك بنفسك…"></textarea>
  <p class="note">بعد ما تعدّل النص اضغط «صحّح النص»، ثم سجّله منجزًا متقنًا أو يحتاج مراجعة.</p>
  <div class="actions"><button id="ts-check">صحّح النص</button><button class="secondary" id="ts-clear">مسح النص</button></div>
  <div id="ts-result" style="display:none">
@@ -257,12 +261,28 @@ html.auth-known #nameGate{display:none}
  </section>
 </div>
 </main>
-<nav class="tabs" aria-label="أقسام الموقع"><button class="active" aria-current="page" onclick="showPage('home',this)">الرئيسية</button><button onclick="showPage('hadiths',this)">الأحاديث</button><button onclick="showPage('tasmee',this)">التسميع</button><button onclick="showPage('coming',this)">متون قادمة</button><button onclick="showPage('history',this)">السجل والإعدادات</button></nav>
+<nav class="tabs" role="tablist" aria-label="أقسام الموقع"><button class="active" aria-current="page" role="tab" aria-selected="true" onclick="showPage('home',this)">الرئيسية</button><button role="tab" aria-selected="false" onclick="showPage('hadiths',this)">الأحاديث</button><button role="tab" aria-selected="false" onclick="showPage('tasmee',this)">التسميع</button><button role="tab" aria-selected="false" onclick="showPage('coming',this)">متون قادمة</button><button role="tab" aria-selected="false" onclick="showPage('history',this)">السجل والإعدادات</button></nav>
 <div class="toast" id="undoToast"><span id="undoText" role="status" aria-live="polite"></span><button id="undoBtn" type="button">تراجع</button></div>
 <div class="toast" id="appStatus" role="status" aria-live="polite"></div>
 <script>
 const KEY='umdat_hifz_v1',CORRUPT_KEY=KEY+'_corrupt_backup';
-function defaultData(){return{version:2,states:{},logs:[],deadline:'5 شوال',target:11,updatedAt:0}}
+function defaultData(){return{version:2,states:{},logs:[],deadline:'5 شوال',target:11,updatedAt:0,meta:defaultMeta()}}
+function defaultMeta(){return{stateTimes:{},deletedStates:{},clearedAt:0}}
+function cleanMeta(m){
+  let out=defaultMeta();if(!isPlainObject(m))return out;
+  for(let src of['stateTimes','deletedStates'])if(isPlainObject(m[src]))for(let k of Object.keys(m[src])){
+    let n=Number(normalizeDigits(k)),t=Number(m[src][k]);
+    if(Number.isInteger(n)&&n>=1&&n<=414&&Number.isFinite(t)&&t>0)out[src][n]=t;
+  }
+  let c=Number(m.clearedAt);if(Number.isFinite(c)&&c>0)out.clearedAt=c;
+  return out;
+}
+/* تسجيل تغيير حالة مع توقيته، والحذف علامة مؤقتة (tombstone) حتى لا تعود الحالة من جهاز آخر */
+function touchState(d,n,state,when){
+  let t=when||Date.now();if(!isPlainObject(d.meta))d.meta=defaultMeta();
+  if(state){d.states[n]=state;d.meta.stateTimes[n]=t;delete d.meta.deletedStates[n]}
+  else{delete d.states[n];delete d.meta.stateTimes[n];d.meta.deletedStates[n]=t}
+}
 function normalizeDigits(str){return String(str==null?'':str).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
 function isPlainObject(v){return !!v&&typeof v==='object'&&!Array.isArray(v)}
 /* ترحيل آمن: الشكل القديم states:[{},{},{}] يُدمج في تقدم واحد.
@@ -285,7 +305,7 @@ function normalizeData(d){
     out.logs=d.logs.filter(isPlainObject).map(l=>({
       date:typeof l.date==='string'?l.date:'',
       summary:(typeof l.summary==='string'?l.summary:'').replace(/^الدورة\s*[123١٢٣]\s*:\s*/,''),
-      nums:Array.isArray(l.nums)?l.nums.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=414):[],
+      nums:Array.isArray(l.nums)?l.nums.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=414):[],ts:Number(l.ts)>0?Number(l.ts):0,
       weak:Array.isArray(l.weak)?l.weak.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=414):[]
     })).filter(l=>l.summary||l.date).slice(-1000);
   }
@@ -293,16 +313,38 @@ function normalizeData(d){
   let t=Number(normalizeDigits(d.target));
   if(Number.isFinite(t)&&t>=1)out.target=Math.min(50,Math.round(t));
   let u=Number(d.updatedAt);if(Number.isFinite(u)&&u>0)out.updatedAt=u;
+  out.meta=cleanMeta(d.meta||d.progress_meta);
   return out;
 }
 function mergeProgress(a,b){
   let left=normalizeData(a),right=normalizeData(b),out=defaultData();
-  cleanStatesObject(left.states,out.states);cleanStatesObject(right.states,out.states);
+  out.meta.clearedAt=Math.max(left.meta.clearedAt,right.meta.clearedAt);
+  for(let n=1;n<=414;n++){
+    /* أحدث حدث يفوز: حالة بتوقيتها، أو حذف بعلامته، أو مسح كلي بتوقيته.
+       البيانات القديمة بلا توقيتات تبقى على السلوك السابق: متقن يغلب يحتاج مراجعة. */
+    let events=[];
+    for(let side of[left,right]){
+      if(side.states[n])events.push({state:side.states[n],t:side.meta.stateTimes[n]||0});
+      let del=Math.max(side.meta.deletedStates[n]||0,side.meta.clearedAt||0);
+      if(del)events.push({state:null,t:del});
+    }
+    if(!events.length)continue;
+    let maxT=Math.max(...events.map(e=>e.t));
+    let latest=events.filter(e=>e.t===maxT);
+    let winner=latest.find(e=>e.state==='done')||latest.find(e=>e.state==='weak')||latest[0];
+    if(maxT>0&&latest.some(e=>!e.state)&&!latest.some(e=>e.state&&e.t>maxT))winner={state:null,t:maxT};
+    if(winner.state){out.states[n]=winner.state;if(maxT>0)out.meta.stateTimes[n]=maxT}
+    else if(maxT>0&&maxT>out.meta.clearedAt)out.meta.deletedStates[n]=maxT;
+  }
   let seen=new Set();
   [...left.logs,...right.logs].forEach(l=>{
-    let key=JSON.stringify([l.date,l.summary,l.nums,l.weak]);
+    if(l.ts&&out.meta.clearedAt&&l.ts<out.meta.clearedAt)return;
+    let key=JSON.stringify([l.date,l.summary,l.nums,l.weak,l.ts||0]);
     if(!seen.has(key)){seen.add(key);out.logs.push(l)}
   });
+  /* سجلات قديمة بلا توقيت: إن كان المسح أحدث من آخر تحديث للطرف الآخر فهي من قبل المسح */
+  if(out.meta.clearedAt&&(left.updatedAt<out.meta.clearedAt||right.updatedAt<out.meta.clearedAt))
+    out.logs=out.logs.filter(l=>l.ts&&l.ts>=out.meta.clearedAt);
   out.logs=out.logs.slice(-1000);
   let newer=right.updatedAt>=left.updatedAt?right:left;
   out.deadline=newer.deadline;out.target=newer.target;
@@ -368,7 +410,7 @@ function applyProgress(next,options){
   if(document.getElementById('history').classList.contains('active'))renderHistory();
   return ok;
 }
-window.UmdatProgress={getData:()=>JSON.parse(JSON.stringify(data)),normalizeData,mergeProgress,applyProgress};
+window.UmdatProgress={getData:()=>JSON.parse(JSON.stringify(data)),normalizeData,mergeProgress,applyProgress,touchState:(n,state)=>touchState(data,n,state)};
 /* مزامنة بين التبويبات: أي حفظ في تبويب آخر ينعكس هنا فورًا */
 window.addEventListener('storage',e=>{
   if(e.key!==KEY||!e.newValue)return;
@@ -385,8 +427,8 @@ window.addEventListener('storage',e=>{
 function showPage(id,btn){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  document.querySelectorAll('.tabs button').forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current')});
-  if(btn){btn.classList.add('active');btn.setAttribute('aria-current','page')}
+  document.querySelectorAll('.tabs button').forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current');x.setAttribute('aria-selected','false')});
+  if(btn){btn.classList.add('active');btn.setAttribute('aria-current','page');btn.setAttribute('aria-selected','true')}
   if(id==='hadiths')renderHadiths();
   if(id==='history')renderHistory();
 }
@@ -412,10 +454,10 @@ function parseNums(str){
 function saveDay(){
   let nums=parseNums(document.getElementById('nums').value),weak=parseNums(document.getElementById('weak').value);
   if(!nums.length&&!weak.length){announce('أدخل أرقام الأحاديث أولًا.');return}
-  nums.forEach(n=>data.states[n]='done');weak.forEach(n=>data.states[n]='weak');
+  nums.forEach(n=>touchState(data,n,'done'));weak.forEach(n=>touchState(data,n,'weak'));
   let memo=document.getElementById('memo').value.trim();
   let summary=`تم تسجيل ${nums.length} حديثًا متقنًا، و${weak.length} حديثًا للمراجعة.${memo?' '+memo:''}`;
-  data.logs.push({date:new Date().toLocaleDateString('ar-SA'),summary,nums,weak});
+  data.logs.push({date:new Date().toLocaleDateString('ar-SA'),summary,nums,weak,ts:Date.now()});
   if(persist())announce('تم حفظ إنجازك، وسيُزامَن مع حسابك.');
   clearForm();
 }
@@ -447,7 +489,7 @@ function showUndo(n,prev,next){
 document.getElementById('undoBtn').addEventListener('click',()=>{
   if(!undoInfo)return;
   let{n,prev}=undoInfo;
-  if(prev===undefined)delete data.states[n];else data.states[n]=prev;
+  touchState(data,n,prev);
   persist();
   let b=document.querySelector('#hadithList .hnum[data-n="'+n+'"]');
   if(b)paintHadithButton(b,n,prev);
@@ -465,7 +507,7 @@ function renderHadiths(){
     b.onclick=()=>{
       let prev=data.states[i];
       let next=prev==='done'?'weak':prev==='weak'?undefined:'done';
-      if(next===undefined)delete data.states[i];else data.states[i]=next;
+      touchState(data,i,next);
       persist();
       paintHadithButton(b,i,next);
       showUndo(i,prev,next);
@@ -510,14 +552,14 @@ function importData(e){
     try{d=JSON.parse(r.result)}catch(_){announce('الملف غير صالح، فلم نغيّر تقدمك الحالي. اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.');return}
     if(!isValidBackup(d)){announce('الملف غير صالح، فلم نغيّر تقدمك الحالي. اختر ملف النسخة الاحتياطية الذي نزّلته من هذا الموقع.');return}
     if(!confirm('استعادة النسخة ستحل محل تقدمك الحالي على هذا الجهاز وفي حسابك بعد المزامنة. هل أنت متأكد؟'))return;
-    data=normalizeData(d);
+    data=normalizeData(d);let now=Date.now();data.meta.clearedAt=now;Object.keys(data.states).forEach(n=>data.meta.stateTimes[n]=now);
     if(persist())announce('تمت استعادة النسخة الاحتياطية بنجاح.');
     renderHistory();
   };
   r.onerror=()=>announce('تعذّرت قراءة الملف، فلم نغيّر تقدمك الحالي.');
   r.readAsText(f);
 }
-function resetData(){if(confirm('هل أنت متأكد من مسح جميع بيانات الحفظ على هذا الجهاز وفي حسابك؟')){data=defaultData();persist();renderHistory();announce('تم مسح جميع بيانات الحفظ.')}}
+function resetData(){if(confirm('هل أنت متأكد من مسح جميع بيانات الحفظ على هذا الجهاز وفي حسابك؟')){let keep={deadline:data.deadline,target:data.target};data=defaultData();data.deadline=keep.deadline;data.target=keep.target;data.meta.clearedAt=Date.now();persist();renderHistory();announce('تم مسح جميع بيانات الحفظ.')}}
 const NOTIF_KEY='umdat_notif_v1';let notifTimer=null;
 function notifState(){try{let st=JSON.parse(localStorage.getItem(NOTIF_KEY)||'{"enabled":false,"last":0}');return{enabled:!!st.enabled,last:Number(st.last)||0}}catch{return{enabled:false,last:0}}}
 function saveNotif(st){try{localStorage.setItem(NOTIF_KEY,JSON.stringify(st))}catch(e){announce('تعذّر حفظ إعداد التنبيهات على هذا الجهاز.')}updateNotifUI()}
